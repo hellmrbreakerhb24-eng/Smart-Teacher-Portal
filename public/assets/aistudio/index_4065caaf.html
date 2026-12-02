@@ -1,0 +1,1607 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Smart Teacher Portal 🧊✨</title>
+  
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    /* ════════════════════════════════════════
+       🎨 THEME SYSTEM — CSS CUSTOM PROPERTIES
+    ════════════════════════════════════════ */
+    :root {
+      --bg-base:           #f0f2f7;
+      --bg-grad-1:         hsla(253,16%,7%,0.05);
+      --bg-grad-2:         hsla(225,39%,30%,0.05);
+      --bg-grad-3:         hsla(339,49%,30%,0.05);
+      --glass-bg:          rgba(255,255,255,0.58);
+      --glass-border:      rgba(255,255,255,0.85);
+      --glass-shadow:      rgba(31,38,135,0.06);
+      --glass-sheen:       linear-gradient(180deg, rgba(255,255,255,0.5) 0%, transparent 70%);
+      --input-bg:          rgba(255,255,255,0.72);
+      --input-border:      rgba(255,255,255,0.92);
+      --surface:           rgba(255,255,255,0.65);
+      --card-divide:       rgba(255,255,255,0.45);
+      --text-primary:      #0f1626;
+      --text-secondary:    #52596b;
+      --text-muted:        #8e97ab;
+      --accent:            #6366f1;
+      --accent-hover:      #4f52e3;
+      --accent-text:       #ffffff;
+      --accent-shadow:     rgba(99,102,241,0.32);
+      --accent-light:      rgba(99,102,241,0.10);
+      --nav-bg:            linear-gradient(180deg, rgba(255,255,255,0.94) 0%, rgba(245,247,255,0.78) 100%);
+      --nav-border:        rgba(255,255,255,1);
+      --nav-shadow:        0 -16px 48px rgba(0,0,0,0.07), 0 -2px 8px rgba(0,0,0,0.04), inset 0 2px 6px rgba(255,255,255,0.95);
+      --nav-sheen:         linear-gradient(180deg, rgba(255,255,255,0.6) 0%, transparent 55%);
+      --tab-idle:          rgba(100,105,135,0.6);
+      --tab-hover-bg:      rgba(255,255,255,0.45);
+      --overlay-bg:        rgba(10,12,30,0.45);
+      --modal-bg:          rgba(255,255,255,0.58);
+      --container-bg:      transparent;
+      --container-border:  rgba(255,255,255,0.45);
+      --scrollbar-bg:      rgba(0,0,0,0.04);
+    }
+
+    [data-theme="dark"] {
+      --bg-base:           #0c0e1a;
+      --bg-grad-1:         hsla(235,60%,18%,0.4);
+      --bg-grad-2:         hsla(250,55%,20%,0.3);
+      --bg-grad-3:         hsla(220,50%,15%,0.2);
+      --glass-bg:          rgba(18,22,44,0.75);
+      --glass-border:      rgba(120,130,200,0.12);
+      --glass-shadow:      rgba(0,0,0,0.45);
+      --glass-sheen:       linear-gradient(180deg, rgba(255,255,255,0.04) 0%, transparent 65%);
+      --input-bg:          rgba(22,28,55,0.7);
+      --input-border:      rgba(100,110,180,0.18);
+      --surface:           rgba(22,28,55,0.65);
+      --card-divide:       rgba(255,255,255,0.055);
+      --text-primary:      rgba(232,236,255,0.95);
+      --text-secondary:    rgba(155,165,220,0.78);
+      --text-muted:        rgba(100,110,175,0.62);
+      --accent:            #818cf8;
+      --accent-hover:      #9399f9;
+      --accent-text:       #ffffff;
+      --accent-shadow:     rgba(129,140,248,0.28);
+      --accent-light:      rgba(129,140,248,0.12);
+      --nav-bg:            linear-gradient(180deg, rgba(18,22,46,0.96) 0%, rgba(13,16,36,0.92) 100%);
+      --nav-border:        rgba(100,110,200,0.18);
+      --nav-shadow:        0 -16px 48px rgba(0,0,0,0.5), 0 -2px 12px rgba(60,70,180,0.1), inset 0 1px 0 rgba(120,130,220,0.15);
+      --nav-sheen:         linear-gradient(180deg, rgba(255,255,255,0.04) 0%, transparent 60%);
+      --tab-idle:          rgba(140,150,215,0.55);
+      --tab-hover-bg:      rgba(255,255,255,0.06);
+      --overlay-bg:        rgba(5,7,20,0.72);
+      --modal-bg:          rgba(18,22,44,0.88);
+      --container-bg:      rgba(14,17,34,0.3);
+      --container-border:  rgba(100,110,200,0.12);
+    }
+
+    [data-theme="cyber"] {
+      --bg-base:           #070910;
+      --bg-grad-1:         hsla(240,75%,20%,0.22);
+      --bg-grad-2:         hsla(270,65%,16%,0.18);
+      --bg-grad-3:         hsla(220,60%,12%,0.12);
+      --glass-bg:          rgba(10,12,26,0.76);
+      --glass-border:      rgba(100,108,218,0.11);
+      --glass-shadow:      rgba(0,0,0,0.5);
+      --glass-sheen:       linear-gradient(180deg, rgba(120,130,255,0.05) 0%, transparent 65%);
+      --input-bg:          rgba(14,17,36,0.72);
+      --input-border:      rgba(90,100,200,0.14);
+      --surface:           rgba(14,17,36,0.68);
+      --card-divide:       rgba(90,100,200,0.07);
+      --text-primary:      rgba(218,222,252,0.94);
+      --text-secondary:    rgba(145,155,220,0.74);
+      --text-muted:        rgba(90,100,165,0.6);
+      --accent:            #7c83f7;
+      --accent-hover:      #9099f9;
+      --accent-text:       #ffffff;
+      --accent-shadow:     rgba(124,131,247,0.22);
+      --accent-light:      rgba(124,131,247,0.10);
+      --nav-bg:            linear-gradient(180deg, rgba(10,12,28,0.96) 0%, rgba(7,8,18,0.94) 100%);
+      --nav-border:        rgba(100,108,220,0.13);
+      --nav-shadow:        0 -20px 60px rgba(40,50,180,0.12), 0 -4px 16px rgba(60,70,200,0.07), inset 0 1px 0 rgba(120,128,250,0.1);
+      --nav-sheen:         linear-gradient(180deg, rgba(100,110,255,0.06) 0%, transparent 60%);
+      --tab-idle:          rgba(130,140,220,0.52);
+      --tab-hover-bg:      rgba(100,110,255,0.07);
+      --overlay-bg:        rgba(4,5,14,0.78);
+      --modal-bg:          rgba(10,12,28,0.92);
+      --container-bg:      rgba(8,10,22,0.4);
+      --container-border:  rgba(90,100,210,0.1);
+    }
+
+    /* ════════════════════════════════════════
+       🌐 BASE STYLES
+    ════════════════════════════════════════ */
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      -webkit-tap-highlight-color: transparent;
+      background-color: var(--bg-base);
+      transition: background-color 0.4s ease;
+    }
+    .pb-safe-offset-2 { padding-bottom: calc(env(safe-area-inset-bottom) + 0.8rem); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* ════════════════════════════════════════
+       🌌 ANIMATED BACKGROUND MESH
+    ════════════════════════════════════════ */
+    .bg-mesh {
+      background-color: var(--bg-base);
+      background-image:
+        radial-gradient(ellipse 80% 55% at 12% 5%,  var(--bg-grad-1) 0%, transparent 65%),
+        radial-gradient(ellipse 65% 45% at 88% 92%, var(--bg-grad-2) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 35% at 50% 50%, var(--bg-grad-3) 0%, transparent 70%);
+      transition: background-color 0.5s ease;
+    }
+
+    /* Cyber: soft animated ambient glow */
+    [data-theme="cyber"] .bg-mesh {
+      animation: cyberAmbient 12s ease-in-out infinite alternate;
+    }
+    @keyframes cyberAmbient {
+      0%   { background-position: 0% 0%; }
+      100% { background-position: 100% 100%; }
+    }
+
+    /* ════════════════════════════════════════
+       🧊 GLASSMORPHISM COMPONENTS
+    ════════════════════════════════════════ */
+    .glass-panel {
+      background: var(--glass-bg);
+      backdrop-filter: blur(28px) saturate(180%);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 8px 32px var(--glass-shadow), inset 0 1px 0 rgba(255,255,255,0.12);
+      position: relative;
+      transition: background 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease;
+    }
+    /* Sheen overlay */
+    .glass-panel::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: var(--glass-sheen);
+      border-radius: inherit;
+      pointer-events: none;
+    }
+
+    .glass-input {
+      background: var(--input-bg);
+      backdrop-filter: blur(16px) saturate(150%);
+      -webkit-backdrop-filter: blur(16px) saturate(150%);
+      border: 1px solid var(--input-border);
+      box-shadow: inset 0 2px 6px rgba(0,0,0,0.06);
+      transition: background 0.4s ease, border-color 0.4s ease;
+    }
+
+    /* App container */
+    .app-container {
+      background: var(--container-bg);
+      border-color: var(--container-border) !important;
+      transition: background 0.4s ease;
+    }
+
+    /* ════════════════════════════════════════
+       🏄 FLOATING LIQUID GLASS TAB BAR
+       Inspired by iOS 26 / compose-floating-tab-bar
+    ════════════════════════════════════════ */
+    .floating-tab-bar {
+      background: var(--nav-bg);
+      backdrop-filter: blur(44px) saturate(220%);
+      -webkit-backdrop-filter: blur(44px) saturate(220%);
+      border: 1px solid var(--nav-border);
+      box-shadow: var(--nav-shadow), 0 24px 64px rgba(0,0,0,0.18);
+      border-radius: 2.5rem;
+      padding: 6px;
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      position: relative;
+      overflow: hidden;
+      /* Spring-like transition, mimicking Compose's spring animation */
+      transition: border-radius 0.55s cubic-bezier(0.34,1.56,0.64,1),
+                  padding     0.55s cubic-bezier(0.34,1.56,0.64,1),
+                  box-shadow  0.4s ease,
+                  background  0.4s ease;
+    }
+    /* Liquid glass top-sheen */
+    .floating-tab-bar::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 50%;
+      background: var(--nav-sheen);
+      border-radius: inherit;
+      pointer-events: none;
+      z-index: 0;
+    }
+    /* Liquid glass bottom-edge highlight */
+    .floating-tab-bar::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 8%; right: 8%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3) 40%, rgba(255,255,255,0.3) 60%, transparent);
+      border-radius: 0 0 inherit inherit;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Inline (tap-collapsed) state — tabs shrink to icon-only pills */
+    .floating-tab-bar.nav-inline {
+      border-radius: 2rem;
+      padding: 5px;
+    }
+
+    /* ──── Tab Button ──── */
+    .tab-btn {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      flex: 1;
+      padding: 10px 14px;
+      border: none;
+      border-radius: 2rem;
+      background: transparent;
+      cursor: pointer;
+      color: var(--tab-idle);
+      /* Spring transition */
+      transition: color           0.45s cubic-bezier(0.34,1.56,0.64,1),
+                  background      0.45s cubic-bezier(0.34,1.56,0.64,1),
+                  box-shadow      0.45s cubic-bezier(0.34,1.56,0.64,1),
+                  padding         0.5s  cubic-bezier(0.34,1.56,0.64,1),
+                  transform       0.45s cubic-bezier(0.34,1.56,0.64,1),
+                  gap             0.5s  cubic-bezier(0.34,1.56,0.64,1);
+      -webkit-tap-highlight-color: transparent;
+      outline: none;
+    }
+    .tab-btn:hover:not(.active) {
+      background: var(--tab-hover-bg);
+      color: var(--text-primary);
+      transform: translateY(-1px);
+    }
+    .tab-btn:active { transform: scale(0.93); }
+    .tab-btn.active {
+      background: var(--accent);
+      color: var(--accent-text);
+      box-shadow: 0 4px 24px var(--accent-shadow),
+                  inset 0 1px 0 rgba(255,255,255,0.28),
+                  inset 0 -1px 0 rgba(0,0,0,0.12);
+    }
+    /* Active capsule liquid-glass sheen */
+    .tab-btn.active::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: linear-gradient(180deg, rgba(255,255,255,0.22) 0%, transparent 55%);
+      pointer-events: none;
+    }
+
+    .tab-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+      transition: transform 0.5s cubic-bezier(0.34,1.56,0.64,1);
+    }
+    .tab-btn.active .tab-icon { transform: scale(1.05); }
+
+    .tab-label {
+      font-size: 9px;
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      line-height: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      /* Smooth height + fade collapse */
+      max-height: 20px;
+      opacity: 1;
+      transition: max-height  0.48s cubic-bezier(0.34,1.56,0.64,1),
+                  opacity     0.32s ease,
+                  margin-top  0.48s cubic-bezier(0.34,1.56,0.64,1);
+    }
+
+    /* Inline/collapsed: hide labels, shrink gap */
+    .floating-tab-bar.nav-inline .tab-label {
+      max-height: 0;
+      opacity: 0;
+    }
+    .floating-tab-bar.nav-inline .tab-btn {
+      gap: 0;
+      padding: 10px 12px;
+    }
+
+    /* ════════════════════════════════════════
+       🌙☀️🤖 THEME TOGGLE BUTTON
+    ════════════════════════════════════════ */
+    .theme-toggle-btn {
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      border-radius: 50%;
+      width: 34px; height: 34px;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 16px var(--glass-shadow);
+      transition: all 0.35s cubic-bezier(0.34,1.56,0.64,1);
+      -webkit-tap-highlight-color: transparent;
+      flex-shrink: 0;
+    }
+    .theme-toggle-btn:hover { transform: scale(1.12) rotate(15deg); }
+    .theme-toggle-btn:active { transform: scale(0.9); }
+
+    /* ════════════════════════════════════════
+       🎨 DARK / CYBER TEXT & BG OVERRIDES
+    ════════════════════════════════════════ */
+
+    /* --- Text colors --- */
+    [data-theme="dark"] .text-gray-900,
+    [data-theme="cyber"] .text-gray-900 { color: var(--text-primary) !important; }
+
+    [data-theme="dark"] .text-gray-800,
+    [data-theme="cyber"] .text-gray-800 { color: rgba(210,215,252,0.9) !important; }
+
+    [data-theme="dark"] .text-gray-700,
+    [data-theme="cyber"] .text-gray-700 { color: var(--text-secondary) !important; }
+
+    [data-theme="dark"] .text-gray-600,
+    [data-theme="cyber"] .text-gray-600 { color: var(--text-secondary) !important; }
+
+    [data-theme="dark"] .text-gray-500,
+    [data-theme="cyber"] .text-gray-500 { color: var(--text-muted) !important; }
+
+    [data-theme="dark"] .text-gray-400,
+    [data-theme="cyber"] .text-gray-400 { color: var(--text-muted) !important; }
+
+    /* Indigo text */
+    [data-theme="dark"] .text-indigo-600,
+    [data-theme="cyber"] .text-indigo-600 { color: var(--accent) !important; }
+
+    [data-theme="dark"] .text-indigo-700,
+    [data-theme="cyber"] .text-indigo-700 { color: var(--accent) !important; }
+
+    [data-theme="dark"] .text-indigo-800,
+    [data-theme="cyber"] .text-indigo-800 { color: rgba(175,180,255,0.92) !important; }
+
+    [data-theme="dark"] .text-indigo-900,
+    [data-theme="cyber"] .text-indigo-900 { color: rgba(200,205,255,0.95) !important; }
+
+    [data-theme="dark"] .text-indigo-500,
+    [data-theme="cyber"] .text-indigo-500 { color: var(--accent) !important; }
+
+    /* Amber text (attendance alert) */
+    [data-theme="dark"] .text-amber-900,
+    [data-theme="cyber"] .text-amber-900 { color: rgba(255,215,140,0.95) !important; }
+
+    [data-theme="dark"] .text-amber-800,
+    [data-theme="cyber"] .text-amber-800 { color: rgba(240,195,110,0.85) !important; }
+
+    /* --- White/light backgrounds → dark equivalents --- */
+    [data-theme="dark"] .bg-white\/60,
+    [data-theme="cyber"] .bg-white\/60 { background: var(--surface) !important; }
+
+    [data-theme="dark"] .bg-white\/80,
+    [data-theme="cyber"] .bg-white\/80 { background: var(--surface) !important; }
+
+    [data-theme="dark"] .bg-white\/40,
+    [data-theme="cyber"] .bg-white\/40 { background: rgba(255,255,255,0.04) !important; }
+
+    [data-theme="dark"] .bg-white\/50,
+    [data-theme="cyber"] .bg-white\/50 { background: rgba(255,255,255,0.05) !important; }
+
+    [data-theme="dark"] .bg-white\/70,
+    [data-theme="cyber"] .bg-white\/70 { background: var(--surface) !important; }
+
+    [data-theme="dark"] .bg-white,
+    [data-theme="cyber"] .bg-white { background-color: var(--surface) !important; }
+
+    /* Indigo bg */
+    [data-theme="dark"] .bg-indigo-50,
+    [data-theme="cyber"] .bg-indigo-50 { background-color: var(--accent-light) !important; }
+
+    [data-theme="dark"] .bg-indigo-50\/50,
+    [data-theme="cyber"] .bg-indigo-50\/50 { background: rgba(124,131,247,0.06) !important; }
+
+    [data-theme="dark"] .bg-indigo-100\/80,
+    [data-theme="cyber"] .bg-indigo-100\/80 { background: var(--accent-light) !important; }
+
+    [data-theme="dark"] .bg-indigo-100,
+    [data-theme="cyber"] .bg-indigo-100 { background: var(--accent-light) !important; }
+
+    [data-theme="dark"] .bg-indigo-600,
+    [data-theme="cyber"] .bg-indigo-600 { background-color: var(--accent) !important; }
+
+    [data-theme="dark"] .hover\:bg-indigo-700:hover,
+    [data-theme="cyber"] .hover\:bg-indigo-700:hover { background-color: var(--accent-hover) !important; }
+
+    /* Gray-50 / gray-100 */
+    [data-theme="dark"] .bg-gray-50,
+    [data-theme="cyber"] .bg-gray-50 { background-color: var(--surface) !important; }
+
+    [data-theme="dark"] .bg-gray-100,
+    [data-theme="cyber"] .bg-gray-100 { background: rgba(255,255,255,0.06) !important; }
+
+    /* Progress bar track */
+    [data-theme="dark"] .bg-gray-200\/50,
+    [data-theme="cyber"] .bg-gray-200\/50 { background: rgba(255,255,255,0.07) !important; }
+
+    /* Rose bg for delete */
+    [data-theme="dark"] .bg-rose-100,
+    [data-theme="cyber"] .bg-rose-100 { background: rgba(244,63,94,0.12) !important; }
+
+    [data-theme="dark"] .bg-rose-50,
+    [data-theme="cyber"] .bg-rose-50 { background: rgba(244,63,94,0.08) !important; }
+
+    /* Emerald bg */
+    [data-theme="dark"] .bg-emerald-100,
+    [data-theme="cyber"] .bg-emerald-100 { background: rgba(16,185,129,0.12) !important; }
+
+    [data-theme="dark"] .bg-amber-100,
+    [data-theme="cyber"] .bg-amber-100 { background: rgba(245,158,11,0.12) !important; }
+
+    [data-theme="dark"] .bg-amber-100\/40,
+    [data-theme="cyber"] .bg-amber-100\/40 { background: rgba(245,158,11,0.06) !important; }
+
+    [data-theme="dark"] .bg-indigo-50\/50,
+    [data-theme="cyber"] .bg-indigo-50\/50 { background: rgba(99,102,241,0.07) !important; }
+
+    /* --- Borders --- */
+    [data-theme="dark"] .border-white,
+    [data-theme="cyber"] .border-white { border-color: var(--glass-border) !important; }
+
+    [data-theme="dark"] .border-white\/80,
+    [data-theme="cyber"] .border-white\/80 { border-color: var(--glass-border) !important; }
+
+    [data-theme="dark"] .border-white\/40,
+    [data-theme="cyber"] .border-white\/40 { border-color: var(--container-border) !important; }
+
+    [data-theme="dark"] .border-gray-200,
+    [data-theme="cyber"] .border-gray-200 { border-color: var(--glass-border) !important; }
+
+    [data-theme="dark"] .border-indigo-200,
+    [data-theme="cyber"] .border-indigo-200 { border-color: rgba(129,140,248,0.22) !important; }
+
+    [data-theme="dark"] .border-dashed.border-gray-300,
+    [data-theme="cyber"] .border-dashed.border-gray-300 { border-color: var(--glass-border) !important; }
+
+    [data-theme="dark"] .border-amber-300\/50,
+    [data-theme="cyber"] .border-amber-300\/50 { border-color: rgba(245,158,11,0.18) !important; }
+
+    /* --- Divide --- */
+    [data-theme="dark"] .divide-white\/40 > * + *,
+    [data-theme="cyber"] .divide-white\/40 > * + * { border-color: var(--card-divide) !important; }
+
+    /* --- Hover states --- */
+    [data-theme="dark"] .hover\:bg-white\/60:hover,
+    [data-theme="cyber"] .hover\:bg-white\/60:hover { background: rgba(255,255,255,0.06) !important; }
+
+    [data-theme="dark"] .hover\:bg-white:hover,
+    [data-theme="cyber"] .hover\:bg-white:hover { background: var(--surface) !important; }
+
+    [data-theme="dark"] .hover\:bg-white\/80:hover,
+    [data-theme="cyber"] .hover\:bg-white\/80:hover { background: var(--surface) !important; }
+
+    [data-theme="dark"] .hover\:bg-gray-50:hover,
+    [data-theme="cyber"] .hover\:bg-gray-50:hover { background: rgba(255,255,255,0.04) !important; }
+
+    [data-theme="dark"] .hover\:bg-rose-100:hover,
+    [data-theme="cyber"] .hover\:bg-rose-100:hover { background: rgba(244,63,94,0.15) !important; }
+
+    /* --- Today highlight on calendar --- */
+    [data-theme="dark"] .bg-indigo-600.text-white,
+    [data-theme="cyber"] .bg-indigo-600.text-white {
+      background-color: var(--accent) !important;
+      color: #fff !important;
+    }
+
+    /* --- Overlay --- */
+    [data-theme="dark"] .bg-gray-900\/40,
+    [data-theme="cyber"] .bg-gray-900\/40 { background: var(--overlay-bg) !important; }
+
+    [data-theme="dark"] .bg-gray-900\/60,
+    [data-theme="cyber"] .bg-gray-900\/60 { background: var(--overlay-bg) !important; }
+
+    [data-theme="dark"] .bg-indigo-900\/60,
+    [data-theme="cyber"] .bg-indigo-900\/60 { background: var(--overlay-bg) !important; }
+
+    /* Modal panels */
+    [data-theme="dark"] .glass-panel.rounded-\[2rem\],
+    [data-theme="cyber"] .glass-panel.rounded-\[2rem\] { background: var(--modal-bg) !important; }
+
+    /* Inputs in dark mode */
+    [data-theme="dark"] input,
+    [data-theme="cyber"] input {
+      background: var(--input-bg) !important;
+      border-color: var(--input-border) !important;
+      color: var(--text-primary) !important;
+    }
+    [data-theme="dark"] input::placeholder,
+    [data-theme="cyber"] input::placeholder { color: var(--text-muted) !important; opacity: 1; }
+
+    /* Placeholder in glass-input */
+    [data-theme="dark"] .glass-input input,
+    [data-theme="cyber"] .glass-input input {
+      background: transparent !important;
+      color: var(--text-primary) !important;
+    }
+
+    /* ════════════════════════════════════════
+       🤖 CYBERPUNK SPECIAL EFFECTS
+    ════════════════════════════════════════ */
+    [data-theme="cyber"] .glass-panel {
+      /* Subtle inner glow on cyber glass */
+      box-shadow: 0 8px 32px var(--glass-shadow),
+                  inset 0 1px 0 rgba(120,128,255,0.08),
+                  inset 0 0 20px rgba(80,90,200,0.04) !important;
+    }
+    [data-theme="cyber"] .floating-tab-bar {
+      box-shadow: var(--nav-shadow), 0 24px 64px rgba(0,0,0,0.4),
+                  0 0 80px rgba(80,90,200,0.06) !important;
+    }
+    /* Subtle scanline overlay for cyber mode */
+    [data-theme="cyber"] body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(80,100,255,0.012) 2px,
+        rgba(80,100,255,0.012) 4px
+      );
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    /* ════════════════════════════════════════
+       ✨ ANIMATIONS
+    ════════════════════════════════════════ */
+    .pulse-alert { animation: pulse 2s cubic-bezier(0.4,0,0.6,1) infinite; }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: .85; transform: scale(0.99); }
+    }
+
+    /* AI text gradient */
+    .ai-text-gradient {
+      background: linear-gradient(135deg, #6366f1, #d946ef, #f43f5e);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    [data-theme="dark"] .ai-text-gradient,
+    [data-theme="cyber"] .ai-text-gradient {
+      background: linear-gradient(135deg, #818cf8, #a78bfa, #c084fc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* Animate-in classes from Tailwind */
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes slideInRight { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
+    @keyframes zoomIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+    @keyframes slideInTop { from { opacity: 0; transform: translateY(-24px); } to { opacity: 1; transform: translateY(0); } }
+    .animate-in.fade-in { animation: fadeIn 0.2s ease forwards; }
+    .animate-in.slide-in-from-right-8 { animation: slideInRight 0.3s ease forwards; }
+    .animate-in.zoom-in-95 { animation: zoomIn 0.15s ease forwards; }
+    .animate-in.slide-in-from-top-10 { animation: slideInTop 0.3s ease forwards; }
+    .animate-in.slide-in-from-top-4 { animation: slideInTop 0.2s ease forwards; }
+
+    /* ════════════════════════════════════════
+       🏷️  LEGACY BAR-3D (kept for compat)
+    ════════════════════════════════════════ */
+    .bar-3d {
+      background: var(--nav-bg);
+      backdrop-filter: blur(30px);
+      -webkit-backdrop-filter: blur(30px);
+      border: 1px solid var(--nav-border);
+      box-shadow: var(--nav-shadow);
+    }
+  </style>
+</head>
+
+<body class="bg-mesh font-sans flex justify-center selection:bg-indigo-200 w-full overflow-x-hidden relative min-h-[100dvh]">
+
+  <div class="app-container w-full max-w-md relative flex flex-col shadow-2xl border-x overflow-x-hidden min-h-[100dvh]">
+
+    <!-- ─── Top Bar ─── -->
+    <div class="absolute top-4 left-4 right-4 z-40 flex justify-between items-start pointer-events-none">
+      <button onclick="app.openModal('joinMaster')"
+        class="pointer-events-auto glass-panel px-3 py-1.5 rounded-[1rem] text-xs font-black tracking-wider flex items-center gap-1.5 text-gray-700 hover:text-indigo-600 transition-all active:scale-95 shadow-sm"
+        id="sync-id-btn">
+      </button>
+
+      <div class="flex items-center gap-2 pointer-events-auto">
+        <!-- Theme Toggle -->
+        <button class="theme-toggle-btn" onclick="cycleTheme()" id="theme-toggle-btn" title="Toggle theme">
+          <span id="theme-icon" style="font-size:16px; line-height:1;">☀️</span>
+        </button>
+        <!-- Sync indicator -->
+        <div id="sync-indicator" class="glass-panel px-3 py-1.5 rounded-[1rem] text-[10px] font-black tracking-widest uppercase flex items-center gap-1.5 transition-all shadow-sm">
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── Main Content ─── -->
+    <main id="app-content" class="flex-1 overflow-y-auto overflow-x-hidden no-scrollbar w-full pt-20">
+    </main>
+
+    <!-- ─── Modals ─── -->
+    <div id="modal-container" class="z-50 relative"></div>
+
+    <!-- ─── Floating Liquid Glass Tab Bar ─── -->
+    <div class="absolute bottom-6 left-0 right-0 z-30 pointer-events-none flex justify-center px-5 pb-safe-offset-2">
+      <nav class="floating-tab-bar pointer-events-auto w-full max-w-[340px]" id="bottom-nav">
+      </nav>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       🔧 THEME TOGGLE & NAV COLLAPSE SCRIPT
+  ══════════════════════════════════════════ -->
+  <script>
+    const THEMES = ['light', 'dark', 'cyber'];
+    const THEME_ICONS = { light: '☀️', dark: '🌙', cyber: '🤖' };
+    let themeIdx = 0;
+
+    function applyTheme(idx) {
+      const theme = THEMES[idx];
+      document.documentElement.setAttribute('data-theme', theme);
+      document.getElementById('theme-icon').textContent = THEME_ICONS[theme];
+      localStorage.setItem('teacher-theme', String(idx));
+    }
+
+    function cycleTheme() {
+      themeIdx = (themeIdx + 1) % THEMES.length;
+      applyTheme(themeIdx);
+    }
+
+    // Restore saved theme
+    const savedTheme = localStorage.getItem('teacher-theme');
+    if (savedTheme !== null) {
+      themeIdx = parseInt(savedTheme, 10) % THEMES.length;
+      applyTheme(themeIdx);
+    }
+
+    // ─── Floating Tab Bar — Tap-collapse behavior ───
+    function setupNavCollapseListener() {
+      const nav = document.getElementById('bottom-nav');
+      if (!nav) return;
+
+      // Use capture phase so we evaluate clicks before components re-render
+      document.addEventListener('click', (e) => {
+        if (!nav.contains(e.target)) {
+          // Clicked outside the nav -> collapse
+          nav.classList.add('nav-inline');
+        } else {
+          // Clicked inside the nav -> expand
+          nav.classList.remove('nav-inline');
+        }
+      }, true);
+    }
+
+    // Delay to let the module script finish setting up DOM
+    setTimeout(setupNavCollapseListener, 800);
+  </script>
+
+  <!-- ══════════════════════════════════════════
+       🔥 APP MODULE — Firebase + Full App Logic
+  ══════════════════════════════════════════ -->
+  <script type="module">
+    window.onerror = function(message, source, lineno, colno, error) {
+      document.getElementById('app-content').innerHTML = `
+        <div class="p-8 text-center">
+          <div class="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4"><span class="text-3xl">🛑</span></div>
+          <h2 class="text-xl font-black text-red-600 mb-2">Oops! Something broke!</h2>
+          <p class="text-sm text-gray-600 font-mono text-left bg-white p-4 rounded-xl shadow-sm border border-red-200 break-words">${message}<br><br>Line: ${lineno}</p>
+        </div>
+      `;
+      return true;
+    };
+
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
+    import { getAuth, signInWithCustomToken, signInAnonymously, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
+    import { getDatabase, ref, get, update, onValue } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js';
+
+    const myFirebaseConfig = {
+      apiKey: "AIzaSyApsvreNh0aABmFlsTNQWwCUd-ZIzAJbCI",
+      authDomain: "attendance-a95ee.firebaseapp.com",
+      databaseURL: "https://attendance-a95ee-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "attendance-a95ee",
+      storageBucket: "attendance-a95ee.firebasestorage.app",
+      messagingSenderId: "387428327247",
+      appId: "1:387428327247:web:04663f72ef050578342f3a",
+      measurementId: "G-27MBXKQCS9"
+    };
+    
+    const envConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {};
+    const finalConfig = Object.keys(envConfig).length > 0 ? envConfig : myFirebaseConfig;
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'smart-teacher-portal';
+    
+    let fbApp, auth, db;
+    let isOfflineMode = false;
+
+    try {
+      if (!finalConfig.apiKey) throw new Error("No API Key");
+      fbApp = initializeApp(finalConfig);
+      auth = getAuth(fbApp);
+      db = getDatabase(fbApp);
+    } catch (e) {
+      console.warn("No Database Config found. Switching to Offline Mobile Mode! 📱🏠");
+      isOfflineMode = true;
+    }
+
+    const generateMasterId = () => {
+      const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+      let id = '';
+      for (let i = 0; i < 6; i++) id += chars.charAt(Math.floor(Math.random() * chars.length));
+      return id;
+    };
+    const generateDeviceId = () => 'DEV-' + Math.random().toString(36).substr(2, 9).toUpperCase();
+    const generateClassId  = () => 'CLS-' + Date.now().toString(36).toUpperCase();
+
+    let state = {
+      activeTab: 'classes',
+      activeClassId: null,
+      user: null,
+      deviceId: localStorage.getItem('teacher_device_id') || generateDeviceId(),
+      masterId: localStorage.getItem('teacher_master_id') || generateMasterId(),
+      savedClasses: [],
+      allStudents: {},
+      allAttendance: {},
+      approvedDevices: [],
+      syncStatus: 'connecting',
+      selectedStudentId: null,
+      selectedDate: null,
+      isAddingStudent: false,
+      modalState: null,
+      targetId: null,
+      isWaitingForAuth: false,
+      authRequestToApprove: null,
+      rejectedMsg: null,
+      currentMonth: new Date().getMonth(),
+      currentYear: new Date().getFullYear(),
+    };
+
+    if (!localStorage.getItem('teacher_device_id')) localStorage.setItem('teacher_device_id', state.deviceId);
+    if (!localStorage.getItem('teacher_master_id')) localStorage.setItem('teacher_master_id', state.masterId);
+
+    const initAuth = async () => {
+      if (isOfflineMode) {
+        state.user = { uid: 'local-offline-user' };
+        listenToMasterProfile();
+        return;
+      }
+      try {
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+      } catch (error) {
+        state.syncStatus = 'error';
+        renderSyncStatus();
+      }
+    };
+
+    let unsubMaster;
+    const listenToMasterProfile = () => {
+      if (unsubMaster) unsubMaster();
+      if (!state.user) return;
+
+      if (isOfflineMode) {
+        state.syncStatus = 'offline';
+        const localData = localStorage.getItem(`offline_master_${state.masterId}`);
+        if (localData) {
+          const data = JSON.parse(localData);
+          state.savedClasses   = data.savedClasses || [];
+          state.allStudents    = data.allStudents || {};
+          state.allAttendance  = data.allAttendance || {};
+        } else {
+          const firstClassId = generateClassId();
+          state.savedClasses   = [{ id: firstClassId, name: 'My First Class ✨' }];
+          state.allStudents    = { [firstClassId]: [] };
+          state.allAttendance  = { [firstClassId]: {} };
+          saveMasterState();
+        }
+        renderModalsOnly();
+        render();
+        return;
+      }
+
+      state.syncStatus = 'connecting';
+      renderSyncStatus();
+      const masterRef = ref(db, `${appId}/masterProfiles/${state.masterId}`);
+      unsubMaster = onValue(masterRef, (snapshot) => {
+        if (snapshot.exists()) {
+          const data = snapshot.val();
+          state.approvedDevices = data.approvedDevices || [state.deviceId];
+          if (state.approvedDevices.includes(state.deviceId)) {
+            state.isWaitingForAuth  = false;
+            state.savedClasses      = data.savedClasses || [];
+            state.allStudents       = data.allStudents || {};
+            state.allAttendance     = data.allAttendance || {};
+            if (data.authRequest && data.authRequest.status === 'pending' && data.authRequest.deviceId !== state.deviceId) {
+              state.authRequestToApprove = data.authRequest.deviceId;
+            } else {
+              state.authRequestToApprove = null;
+            }
+          } else {
+            if (data.authRequest && data.authRequest.deviceId === state.deviceId) {
+              if (data.authRequest.status === 'rejected') {
+                state.rejectedMsg = "Access Denied by the owner! 😭🚫";
+                state.isWaitingForAuth = false;
+                
+                // Generate a new random UID so on refresh they start fresh
+                const newMasterId = generateMasterId();
+                localStorage.setItem('teacher_master_id', newMasterId);
+                state.masterId = newMasterId;
+
+                setTimeout(() => { 
+                  state.rejectedMsg = null; 
+                  listenToMasterProfile(); 
+                }, 3000);
+              } else {
+                state.isWaitingForAuth = true;
+              }
+            }
+          }
+        } else {
+          const firstClassId = generateClassId();
+          state.savedClasses   = [{ id: firstClassId, name: 'My First Class ✨' }];
+          state.allStudents    = { [firstClassId]: [] };
+          state.allAttendance  = { [firstClassId]: {} };
+          state.approvedDevices = [state.deviceId];
+          saveMasterState();
+        }
+        state.syncStatus = 'synced';
+        renderModalsOnly();
+        render();
+      }, (err) => {
+        state.syncStatus = 'error';
+        renderSyncStatus();
+      });
+    };
+
+    if (!isOfflineMode) {
+      onAuthStateChanged(auth, (user) => {
+        state.user = user;
+        if (user) listenToMasterProfile();
+        else if (unsubMaster) unsubMaster();
+        render();
+      });
+    }
+
+    const saveMasterState = async () => {
+      if (!state.user) return;
+      if (isOfflineMode) {
+        localStorage.setItem(`offline_master_${state.masterId}`, JSON.stringify({
+          savedClasses: state.savedClasses,
+          allStudents: state.allStudents,
+          allAttendance: state.allAttendance
+        }));
+        state.syncStatus = 'offline';
+        renderSyncStatus();
+        return;
+      }
+      const masterRef = ref(db, `${appId}/masterProfiles/${state.masterId}`);
+      try {
+        await update(masterRef, {
+          savedClasses: state.savedClasses,
+          allStudents: state.allStudents,
+          allAttendance: state.allAttendance,
+          approvedDevices: state.approvedDevices,
+          lastUpdated: Date.now()
+        });
+        state.syncStatus = 'synced';
+      } catch (err) {
+        state.syncStatus = 'error';
+      }
+      renderSyncStatus();
+    };
+
+    const getStudents   = () => state.allStudents[state.activeClassId] || [];
+    const getAttendance = () => state.allAttendance[state.activeClassId] || {};
+
+    window.app = {
+      changeTab: (tab) => {
+        if ((tab === 'directory' || tab === 'attendance') && !state.activeClassId) {
+          app.changeTab('classes'); return;
+        }
+        state.activeTab = tab;
+        app.closeAllModals();
+        render();
+      },
+      openModal:     (modalName, targetId = null) => { state.modalState = modalName; state.targetId = targetId; renderModalsOnly(); },
+      closeAllModals: () => { state.modalState = null; state.targetId = null; renderModalsOnly(); },
+      switchClass:   (id) => { state.activeClassId = id; state.activeTab = 'directory'; render(); },
+
+      handleCreateClass: (e) => {
+        e.preventDefault();
+        if (!state.user) return;
+        const className = document.getElementById('newClassNameInput').value.trim() || "New Class 📚";
+        const newId = generateClassId();
+        state.savedClasses.push({ id: newId, name: className });
+        state.allStudents[newId] = [];
+        state.allAttendance[newId] = {};
+        app.closeAllModals();
+        saveMasterState();
+        app.switchClass(newId);
+      },
+
+      handleRenameClass: (e) => {
+        e.preventDefault();
+        if (!state.user) return;
+        const newName = document.getElementById('renameClassNameInput').value.trim();
+        if (!newName) return;
+        const cls = state.savedClasses.find(c => c.id === state.targetId);
+        if (cls) cls.name = newName;
+        app.closeAllModals();
+        saveMasterState();
+        render();
+      },
+
+      confirmDeleteClass: () => {
+        if (!state.user) return;
+        const idToDelete = state.targetId;
+        state.savedClasses = state.savedClasses.filter(c => c.id !== idToDelete);
+        delete state.allStudents[idToDelete];
+        delete state.allAttendance[idToDelete];
+        if (state.savedClasses.length === 0) {
+          const firstClassId = generateClassId();
+          state.savedClasses.push({ id: firstClassId, name: 'My First Class ✨' });
+          state.allStudents[firstClassId] = [];
+          state.allAttendance[firstClassId] = {};
+        }
+        if (state.activeClassId === idToDelete) state.activeClassId = null;
+        app.closeAllModals();
+        saveMasterState();
+        render();
+      },
+
+      toggleAddStudent: () => { state.isAddingStudent = !state.isAddingStudent; render(); },
+      selectStudent:    (id) => { state.selectedStudentId = id; state.activeTab = 'student_detail'; render(); },
+      selectDate:       (dateStr) => { state.selectedDate = dateStr; state.activeTab = 'mark_attendance'; render(); },
+
+      confirmDeleteStudent: () => {
+        if (!state.user || !state.activeClassId) return;
+        state.allStudents[state.activeClassId] = state.allStudents[state.activeClassId].filter(s => s.id !== state.targetId);
+        state.activeTab = 'directory';
+        app.closeAllModals();
+        saveMasterState();
+        render();
+      },
+
+      changeMonth: (offset) => {
+        if (state.currentMonth === 0 && offset === -1) { state.currentMonth = 11; state.currentYear--; }
+        else if (state.currentMonth === 11 && offset === 1) { state.currentMonth = 0; state.currentYear++; }
+        else { state.currentMonth += offset; }
+        render();
+      },
+
+      handleJoinMaster: async (e) => {
+        e.preventDefault();
+        const inputId = document.getElementById('joinMasterIdInput').value.trim().toUpperCase();
+        if (inputId && inputId.length === 6) {
+          app.closeAllModals();
+          state.masterId = inputId;
+          localStorage.setItem('teacher_master_id', inputId);
+          if (isOfflineMode) {
+            listenToMasterProfile();
+          } else {
+            const masterRef = ref(db, `${appId}/masterProfiles/${inputId}`);
+            const snapshot = await get(masterRef);
+            if (snapshot.exists()) {
+              await update(masterRef, { authRequest: { deviceId: state.deviceId, status: 'pending' } });
+              state.isWaitingForAuth = true;
+              state.activeClassId = null;
+              renderModalsOnly();
+              listenToMasterProfile();
+            } else {
+              alert("Account ID not found! 🚨 Are you sure it's correct?");
+            }
+          }
+        }
+      },
+
+      approveDevice: async (isApproved) => {
+        if (isOfflineMode) return;
+        const requesterId = state.authRequestToApprove;
+        state.authRequestToApprove = null;
+        renderModalsOnly();
+        const masterRef = ref(db, `${appId}/masterProfiles/${state.masterId}`);
+        if (isApproved) {
+          state.approvedDevices.push(requesterId);
+          await update(masterRef, { approvedDevices: state.approvedDevices, authRequest: { deviceId: requesterId, status: 'approved' } });
+        } else {
+          await update(masterRef, { authRequest: { deviceId: requesterId, status: 'rejected' } });
+        }
+      },
+
+      handleAddStudent: async (e) => {
+        e.preventDefault();
+        if (!state.user || !state.activeClassId) return;
+        const rollNo = document.getElementById('newStudentRoll').value;
+        const name   = document.getElementById('newStudentName').value;
+        if (!name.trim() || !rollNo.trim()) return;
+        const newStudent = { id: Date.now().toString(), rollNo, name, marks: [], notes: [] };
+        state.allStudents[state.activeClassId] = [...getStudents(), newStudent].sort((a, b) => parseInt(a.rollNo) - parseInt(b.rollNo) || a.rollNo.localeCompare(b.rollNo));
+        state.isAddingStudent = false;
+        saveMasterState();
+        render();
+      },
+
+      markAttendance: async (dateStr, studentId, status) => {
+        if (!state.user || !state.activeClassId) return;
+        if (!state.allAttendance[state.activeClassId]) state.allAttendance[state.activeClassId] = {};
+        const dailyData = state.allAttendance[state.activeClassId][dateStr] || {};
+        dailyData[studentId] = status;
+        state.allAttendance[state.activeClassId][dateStr] = dailyData;
+        saveMasterState();
+        render();
+      },
+
+      markAllAttendance: async (status) => {
+        if (!state.user || !state.activeClassId) return;
+        if (!state.allAttendance[state.activeClassId]) state.allAttendance[state.activeClassId] = {};
+        const dailyData = { ...(state.allAttendance[state.activeClassId][state.selectedDate] || {}) };
+        getStudents().forEach(s => dailyData[s.id] = status);
+        state.allAttendance[state.activeClassId][state.selectedDate] = dailyData;
+        saveMasterState();
+        render();
+      },
+
+      handleAddMark: async (e, studentId) => {
+        e.preventDefault();
+        if (!state.user || !state.activeClassId) return;
+        const subj = document.getElementById('markSubject').value;
+        const obt  = parseFloat(document.getElementById('markObtained').value);
+        const max  = parseFloat(document.getElementById('markMax').value);
+        if (subj && obt >= 0 && max > 0) {
+          const studentList = getStudents();
+          const student = studentList.find(s => s.id === studentId);
+          const newMark = { id: Date.now(), subject: subj, obtained: obt, max: max };
+          const updatedMarks = [newMark, ...(student.marks || [])];
+          state.allStudents[state.activeClassId] = studentList.map(s => s.id === studentId ? { ...s, marks: updatedMarks } : s);
+          saveMasterState();
+          render();
+        }
+      },
+
+      handleDeleteMark: async (studentId, markIdToRemove) => {
+        if (!state.user || !state.activeClassId) return;
+        const studentList = getStudents();
+        const student = studentList.find(s => s.id === studentId);
+        const updatedMarks = student.marks.filter(m => m.id !== markIdToRemove);
+        state.allStudents[state.activeClassId] = studentList.map(s => s.id === studentId ? { ...s, marks: updatedMarks } : s);
+        saveMasterState();
+        render();
+      }
+    };
+
+    // ─── Helper Functions ───
+    const getGradeLetter = (p) => {
+      if (p >= 90) return { letter: 'A+', color: 'text-indigo-700 bg-indigo-100 border-indigo-200' };
+      if (p >= 80) return { letter: 'A',  color: 'text-emerald-600 bg-emerald-100 border-emerald-200' };
+      if (p >= 70) return { letter: 'B',  color: 'text-blue-700 bg-blue-100 border-blue-200' };
+      if (p >= 60) return { letter: 'C',  color: 'text-amber-700 bg-amber-100 border-amber-200' };
+      if (p >= 50) return { letter: 'D',  color: 'text-orange-700 bg-orange-100 border-orange-200' };
+      return { letter: 'F', color: 'text-rose-700 bg-rose-100 border-rose-200' };
+    };
+
+    const getStudentAverage = (studentId) => {
+      const student = getStudents().find(s => s.id === studentId);
+      if (!student || !student.marks || student.marks.length === 0) return 0;
+      let totalObtained = 0, totalMax = 0;
+      student.marks.forEach(m => { totalObtained += parseFloat(m.obtained) || 0; totalMax += parseFloat(m.max) || 100; });
+      return totalMax === 0 ? 0 : Math.round((totalObtained / totalMax) * 100);
+    };
+
+    const getStudentAttendanceStats = (studentId) => {
+      let present = 0, absent = 0, late = 0, total = 0;
+      Object.values(getAttendance()).forEach(dayRecord => {
+        if (dayRecord[studentId]) {
+          total++;
+          if (dayRecord[studentId] === 'Present') present++;
+          if (dayRecord[studentId] === 'Absent')  absent++;
+          if (dayRecord[studentId] === 'Late')    late++;
+        }
+      });
+      return { present, absent, late, total, percentage: total === 0 ? 0 : Math.round((present / total) * 100) };
+    };
+
+    const getAiAnalysis = (student) => {
+      const att   = getStudentAttendanceStats(student.id);
+      const marks = student.marks || [];
+      if (marks.length === 0 && att.total === 0) return `<p class="text-sm text-gray-500 italic">Not enough data for AI analysis yet. Add some magic! ✨📊</p>`;
+      let bestSubj = null, worstSubj = null;
+      if (marks.length > 0) {
+        let best = marks[0], worst = marks[0];
+        marks.forEach(m => {
+          const p = (m.obtained / m.max) * 100;
+          if (p > (best.obtained / best.max) * 100)  best = m;
+          if (p < (worst.obtained / worst.max) * 100) worst = m;
+        });
+        bestSubj  = { name: best.subject,  perc: Math.round((best.obtained / best.max) * 100) };
+        worstSubj = { name: worst.subject, perc: Math.round((worst.obtained / worst.max) * 100) };
+      }
+      let attText = att.total > 0
+        ? (att.percentage >= 90 ? `<span class="text-emerald-600 font-black">attending very regularly 🌟</span>`
+          : att.percentage >= 75 ? `<span class="text-amber-600 font-black">maintaining acceptable attendance 📅</span>`
+          : `<span class="text-rose-600 font-black">missing a lot of classes 🚨</span>`)
+        : "has no attendance records 📭";
+      let acadText = marks.length > 0
+        ? `excelling in <strong>${bestSubj.name}</strong> (${bestSubj.perc}%) ${worstSubj.perc < 60 ? `but struggling with <strong>${worstSubj.name}</strong> (${worstSubj.perc}%) 📉.` : 'and maintaining steady scores 📈.'}`
+        : "hasn't received any exam scores yet 📝.";
+      return `
+        <p class="text-[13px] text-gray-700 leading-relaxed font-medium">
+          Based on recent data, <strong>${student.name}</strong> is currently ${attText}. Academically, they are ${acadText}
+          ${att.percentage < 75 && worstSubj && worstSubj.perc < 60 ? 'Poor attendance is likely impacting ' + worstSubj.name + ' ⚠️.' : ''}
+        </p>`;
+    };
+
+    // ─── View Generators ───
+    const renderClassesDashboard = () => {
+      let html = `
+        <div class="animate-in fade-in duration-300 pb-32 px-5 w-full box-border">
+          <div class="mb-6 pt-2 w-full text-center">
+            <div class="w-20 h-20 bg-white/60 backdrop-blur-md rounded-full flex items-center justify-center mx-auto mb-4 shadow-sm border border-white/80">
+              <i data-lucide="graduation-cap" class="w-10 h-10 text-indigo-500" stroke-width="2"></i>
+            </div>
+            <h1 class="text-3xl font-black text-gray-900 tracking-tight">My Classes 🏫</h1>
+            <p class="text-sm text-gray-600 font-bold mt-1">Manage your entire empire! ✨</p>
+          </div>
+          <div class="grid grid-cols-1 gap-4 w-full">`;
+
+      state.savedClasses.forEach(cls => {
+        const isActive = cls.id === state.activeClassId;
+        const studentCount = state.allStudents[cls.id]?.length || 0;
+        html += `
+          <div onclick="app.switchClass('${cls.id}')" class="relative overflow-hidden glass-panel rounded-3xl p-5 cursor-pointer transition-all group ${isActive ? 'border-indigo-400 shadow-indigo-500/20 shadow-lg scale-[1.02]' : 'hover:border-indigo-300 hover:shadow-md'}">
+            ${isActive ? '<div class="absolute top-0 left-0 w-2 h-full bg-gradient-to-b from-indigo-500 to-purple-500"></div>' : ''}
+            <div class="flex justify-between items-center w-full pl-2">
+              <div class="min-w-0 pr-2">
+                <h3 class="text-lg font-black text-gray-900 flex items-center gap-2 truncate">
+                  ${cls.name}
+                  ${isActive ? '<span class="text-[9px] bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded-full font-black uppercase tracking-widest shrink-0 shadow-sm">Active 🟢</span>' : ''}
+                </h3>
+                <p class="text-xs text-gray-500 font-bold mt-1 tracking-wide">${studentCount} Students 🧑‍🎓</p>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <button onclick="app.openModal('renameClass','${cls.id}');event.stopPropagation();" class="w-10 h-10 flex items-center justify-center bg-white/80 text-gray-500 hover:text-indigo-600 hover:bg-white rounded-full transition-colors shadow-sm active:scale-90"><i data-lucide="pencil" class="w-4 h-4" stroke-width="2.5"></i></button>
+                <button onclick="app.openModal('deleteClass','${cls.id}');event.stopPropagation();" class="w-10 h-10 flex items-center justify-center bg-white/80 text-gray-500 hover:text-rose-600 hover:bg-white rounded-full transition-colors shadow-sm active:scale-90"><i data-lucide="trash-2" class="w-4 h-4" stroke-width="2.5"></i></button>
+              </div>
+            </div>
+          </div>`;
+      });
+
+      html += `</div>
+          <div class="mt-8 flex gap-3">
+            <button onclick="app.openModal('createClass')" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white py-4 rounded-3xl font-black shadow-lg shadow-indigo-600/30 transition-all active:scale-95 flex flex-col items-center justify-center gap-1.5 border border-indigo-500">
+              <i data-lucide="plus-circle" class="w-6 h-6 text-indigo-200"></i>
+              <span class="text-[11px] tracking-widest uppercase mt-1 text-white">New Class ✨</span>
+            </button>
+          </div>
+        </div>`;
+      return html;
+    };
+
+    const renderDirectory = () => {
+      const currentClass  = state.savedClasses.find(c => c.id === state.activeClassId);
+      const studentList   = getStudents();
+      const attendanceData = getAttendance();
+      let html = `<div class="animate-in fade-in duration-300 pb-32 px-5 w-full box-border">`;
+
+      const todayStr   = new Date().toISOString().split('T')[0];
+      const dailyData  = attendanceData[todayStr] || {};
+      const totalMarked = Object.keys(dailyData).length;
+
+      if (studentList.length > 0 && totalMarked < studentList.length) {
+        html += `
+          <div class="glass-panel border-amber-300/50 p-4 rounded-3xl mb-6 flex items-center gap-4 shadow-lg pulse-alert mt-4 relative overflow-hidden">
+            <div class="absolute inset-0 bg-amber-100/40 mix-blend-overlay"></div>
+            <div class="bg-gradient-to-br from-amber-300 to-amber-500 p-2.5 rounded-full shadow-inner shrink-0 relative z-10"><i data-lucide="bell-ring" class="w-5 h-5 text-white"></i></div>
+            <div class="flex-1 min-w-0 relative z-10">
+              <p class="font-black text-sm text-amber-900 tracking-tight">Action Needed! 🚨</p>
+              <p class="text-[11px] font-bold mt-0.5 text-amber-800/80 leading-snug truncate">Attendance not finished! 📅</p>
+            </div>
+            <button onclick="app.changeTab('attendance')" class="bg-amber-500 hover:bg-amber-600 text-white px-4 py-2.5 rounded-2xl text-xs font-black shadow-md transition-all active:scale-95 shrink-0 relative z-10">Take Now ✍️</button>
+          </div>`;
+      }
+
+      html += `
+        <div class="flex justify-between items-end mb-6 pt-4 w-full">
+          <div class="min-w-0 pr-4">
+            <h1 class="text-3xl font-black text-gray-900 tracking-tight truncate">${currentClass ? currentClass.name : 'Roster'} 🎒</h1>
+            <p class="text-sm text-gray-600 font-bold mt-1">${studentList.length} Students enrolled 🧑‍🎓</p>
+          </div>
+          <button onclick="app.toggleAddStudent()" class="glass-panel bg-white/40 hover:bg-white/70 text-indigo-700 border-indigo-200 px-4 py-3 rounded-2xl text-sm font-black transition-all flex items-center gap-2 shadow-sm shrink-0 active:scale-95">
+            ${state.isAddingStudent ? `<i data-lucide="x" class="w-[18px] h-[18px]" stroke-width="3"></i> Cancel` : `<i data-lucide="user-plus" class="w-[18px] h-[18px]" stroke-width="3"></i> Add 🦄`}
+          </button>
+        </div>`;
+
+      if (state.isAddingStudent) {
+        html += `
+          <form onsubmit="app.handleAddStudent(event)" class="glass-panel p-5 rounded-3xl shadow-xl mb-6 flex flex-col gap-4 animate-in slide-in-from-top-4 duration-200 w-full box-border border-indigo-100">
+            <input id="newStudentRoll" autofocus type="number" placeholder="Roll No. 🔢" class="w-full glass-input rounded-2xl px-4 py-3.5 text-sm text-gray-900 font-bold placeholder:text-gray-500 focus:outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100 transition-all" required />
+            <input id="newStudentName" type="text" placeholder="Full Name 📝" class="w-full glass-input rounded-2xl px-4 py-3.5 text-sm text-gray-900 font-bold placeholder:text-gray-500 focus:outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100 transition-all" required />
+            <button type="submit" class="w-full bg-gradient-to-r from-indigo-500 to-purple-500 text-white px-5 py-3.5 rounded-2xl text-sm font-black shadow-lg shadow-indigo-500/30 active:scale-95 mt-2">Save Student ✅</button>
+          </form>`;
+      }
+
+      html += `<div class="glass-panel rounded-[2rem] shadow-lg overflow-hidden w-full">`;
+      if (studentList.length === 0) {
+        html += `<div class="p-12 text-center flex flex-col items-center"><div class="glass-panel p-5 rounded-full mb-5 shadow-sm"><i data-lucide="sparkles" class="w-10 h-10 text-yellow-500"></i></div><p class="font-black text-gray-800 text-xl tracking-tight">No students yet! 🌱</p><p class="text-sm mt-2 text-gray-600 font-bold">Tap 'Add' to build your roster! 🦄✨</p></div>`;
+      } else {
+        html += `<div class="divide-y divide-white/40">`;
+        studentList.forEach(student => {
+          const avg = getStudentAverage(student.id);
+          const att = getStudentAttendanceStats(student.id);
+          const grade = getGradeLetter(avg);
+          html += `
+            <div onclick="app.selectStudent('${student.id}')" class="p-5 flex items-center gap-4 hover:bg-white/60 cursor-pointer transition-all w-full">
+              <div class="w-12 h-12 shrink-0 rounded-2xl bg-indigo-100/80 flex items-center justify-center text-indigo-800 text-[11px] font-black shadow-sm border border-indigo-200">${student.rollNo}</div>
+              <div class="flex-1 min-w-0">
+                <p class="font-black text-gray-900 text-base truncate tracking-tight">${student.name}</p>
+                <p class="text-xs text-gray-500 font-bold mt-0.5">${att.percentage}% att · ${student.marks?.length || 0} exams</p>
+              </div>
+              ${student.marks?.length > 0 ? `<span class="text-[11px] font-black px-2.5 py-1.5 rounded-xl border shadow-sm shrink-0 ${grade.color}">${avg}%</span>` : ''}
+              <i data-lucide="chevron-right" class="w-5 h-5 text-gray-400 shrink-0"></i>
+            </div>`;
+        });
+        html += `</div>`;
+      }
+      return html + `</div></div>`;
+    };
+
+    const renderStudentDetail = () => {
+      const student = getStudents().find(s => s.id === state.selectedStudentId);
+      if (!student) { app.changeTab('directory'); return ''; }
+      const att = getStudentAttendanceStats(student.id);
+      const avg = getStudentAverage(student.id);
+      const overallGrade = getGradeLetter(avg);
+      const aiAnalysisText = getAiAnalysis(student);
+
+      let html = `<div class="animate-in slide-in-from-right-8 duration-300 pb-32 px-5 w-full box-border">
+        <button onclick="app.changeTab('directory')" class="mb-5 mt-2 flex items-center gap-1.5 text-sm font-black text-gray-600 hover:text-gray-900 transition-colors w-fit glass-panel px-4 py-2 rounded-xl shadow-sm active:scale-95">
+          <i data-lucide="chevron-left" class="w-4 h-4" stroke-width="3"></i> Back 🔙
+        </button>
+        <div class="glass-panel rounded-[2rem] p-6 shadow-xl mb-6 relative overflow-hidden border-white/80">
+          <div class="absolute inset-0 bg-gradient-to-br from-indigo-500/5 via-purple-500/5 to-transparent pointer-events-none"></div>
+          <div class="relative z-10 w-full pr-10">
+            <span class="glass-input text-indigo-800 text-[10px] uppercase tracking-widest px-3 py-1.5 rounded-xl font-black mb-3 inline-block shadow-sm">Roll No: ${student.rollNo} 🎓</span>
+            <h1 class="text-4xl font-black mb-2 text-gray-900 break-words tracking-tight">${student.name}</h1>
+            <p class="text-gray-600 text-sm font-bold flex items-center gap-2 mt-4">
+              Average: ${student.marks?.length > 0 ? `<span class="px-3 py-1.5 rounded-xl text-xs font-black shadow-sm ${overallGrade.color}">${avg}% (${overallGrade.letter})</span>` : 'N/A 🤷'}
+            </p>
+          </div>
+          <button onclick="app.openModal('deleteStudent','${student.id}')" class="p-3.5 bg-white/80 hover:bg-rose-100 border border-white rounded-2xl transition-all text-rose-600 absolute right-5 top-5 shadow-sm active:scale-90 z-20">
+            <i data-lucide="trash-2" class="w-5 h-5" stroke-width="2.5"></i>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3 mb-6">
+          <div class="glass-panel rounded-2xl p-4 text-center shadow-md">
+            <p class="text-2xl font-black text-emerald-600">${att.present}</p>
+            <p class="text-[10px] font-black text-gray-500 uppercase tracking-widest mt-1">Present</p>
+          </div>
+          <div class="glass-panel rounded-2xl p-4 text-center shadow-md">
+            <p class="text-2xl font-black text-rose-500">${att.absent}</p>
+            <p class="text-[10px] font-black text-gray-500 uppercase tracking-widest mt-1">Absent</p>
+          </div>
+          <div class="glass-panel rounded-2xl p-4 text-center shadow-md">
+            <p class="text-2xl font-black text-amber-500">${att.late}</p>
+            <p class="text-[10px] font-black text-gray-500 uppercase tracking-widest mt-1">Late</p>
+          </div>
+        </div>
+
+        <div class="mb-8 w-full">
+          <div class="glass-panel rounded-[2rem] p-5 shadow-lg border-white/80 relative overflow-hidden">
+            <div class="absolute -right-4 -top-4 opacity-10"><i data-lucide="sparkles" class="w-24 h-24 text-indigo-500"></i></div>
+            <h3 class="text-[11px] font-black uppercase tracking-widest text-indigo-600 mb-4 flex items-center gap-2 relative z-10"><i data-lucide="brain-circuit" class="w-4 h-4 text-indigo-500"></i> <span class="ai-text-gradient">AI Performance Report</span> 🤖📈</h3>
+            <div class="glass-input rounded-2xl p-4 shadow-inner relative z-10">${aiAnalysisText}</div>
+          </div>
+        </div>
+
+        <div class="mb-6 w-full">
+          <h3 class="text-xs font-black uppercase tracking-widest text-gray-500 mb-3 px-2">Academic Analysis 📚</h3>
+          <div class="glass-panel rounded-[2rem] shadow-lg p-5 w-full">
+            <form onsubmit="app.handleAddMark(event,'${student.id}')" class="glass-input p-5 rounded-3xl flex flex-col gap-4 mb-6 w-full shadow-inner border-white/80">
+              <div class="text-sm font-black text-indigo-900 flex items-center gap-2"><i data-lucide="plus" class="w-5 h-5 text-indigo-500" stroke-width="3"></i> Add Exam Score ✍️</div>
+              <input id="markSubject" type="text" placeholder="Subject Name (e.g., Math) 📏" class="w-full bg-white/70 backdrop-blur-md border border-white rounded-2xl px-4 py-3.5 text-sm text-gray-900 font-bold placeholder:text-gray-400 focus:outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100 shadow-sm" required />
+              <div class="grid grid-cols-2 gap-4">
+                <div class="flex flex-col gap-1.5"><label class="text-[10px] uppercase font-black text-gray-500 ml-1">Score 🎯</label><input id="markObtained" type="number" step="0.5" placeholder="85" class="w-full bg-white/70 backdrop-blur-md border border-white rounded-2xl px-4 py-3.5 text-sm text-gray-900 focus:outline-none focus:border-indigo-400 font-black shadow-sm" required /></div>
+                <div class="flex flex-col gap-1.5"><label class="text-[10px] uppercase font-black text-gray-500 ml-1">Out of 💯</label><input id="markMax" type="number" step="1" value="100" class="w-full bg-white/70 backdrop-blur-md border border-white rounded-2xl px-4 py-3.5 text-sm text-gray-900 focus:outline-none focus:border-indigo-400 font-black shadow-sm" required /></div>
+              </div>
+              <button type="submit" class="w-full bg-gradient-to-r from-indigo-500 to-purple-500 text-white py-4 rounded-2xl text-sm font-black shadow-lg shadow-indigo-500/30 active:scale-95 mt-2">Add Score ➕</button>
+            </form>
+            <div class="space-y-4">
+              ${(!student.marks || student.marks.length === 0)
+                ? `<p class="text-sm text-gray-500 font-bold text-center py-8 glass-input rounded-3xl border-dashed border-gray-300">No marks yet! 📝</p>`
+                : student.marks.map(mark => {
+                    const p = Math.round((mark.obtained / mark.max) * 100);
+                    const color = p >= 80 ? 'bg-emerald-500' : p >= 60 ? 'bg-blue-500' : p >= 50 ? 'bg-amber-500' : 'bg-rose-500';
+                    return `
+                      <div class="group relative glass-input shadow-sm rounded-3xl p-5 flex flex-col gap-4 hover:bg-white/80 w-full transition-all">
+                        <div class="flex justify-between items-start w-full">
+                          <div class="min-w-0 flex-1 pr-3"><span class="font-black text-gray-900 text-lg block truncate tracking-tight">${mark.subject}</span><p class="text-sm text-gray-500 font-bold mt-1">${mark.obtained} <span class="text-gray-400 font-medium">out of</span> ${mark.max}</p></div>
+                          <div class="flex items-center gap-3 shrink-0"><span class="text-2xl font-black text-gray-900">${p}%</span><span class="text-[11px] font-black px-3 py-1.5 rounded-xl border shadow-sm ${getGradeLetter(p).color}">${getGradeLetter(p).letter}</span></div>
+                        </div>
+                        <div class="h-2.5 w-full bg-gray-200/50 rounded-full overflow-hidden shadow-inner"><div class="h-full rounded-full transition-all duration-1000 ${color}" style="width:${p}%"></div></div>
+                        <button onclick="app.handleDeleteMark('${student.id}',${mark.id})" class="absolute -top-3 -right-3 bg-white border border-gray-200 rounded-full p-2.5 text-gray-400 hover:text-rose-600 shadow-lg active:scale-90 transition-all"><i data-lucide="x" class="w-4 h-4" stroke-width="3"></i></button>
+                      </div>`;
+                  }).join('')
+              }
+            </div>
+          </div>
+        </div>
+      </div>`;
+      return html;
+    };
+
+    const renderAttendanceCalendar = () => {
+      const studentList   = getStudents();
+      const attendanceData = getAttendance();
+      const months = ["January ❄️","February 💝","March 🌷","April 🌧️","May 🌺","June ☀️","July 🎆","August 🌻","September 🍂","October 🎃","November 🦃","December ⛄"];
+      const daysInMonth = new Date(state.currentYear, state.currentMonth + 1, 0).getDate();
+
+      let html = `
+        <div class="animate-in fade-in duration-300 pb-32 px-5 w-full box-border">
+          <h1 class="text-3xl font-black text-gray-900 mb-6 pt-4 tracking-tight">Attendance 🗓️</h1>
+          <div class="flex items-center justify-between glass-panel p-4 rounded-[2rem] shadow-lg mb-6 w-full">
+            <button onclick="app.changeMonth(-1)" class="p-3 hover:bg-white/60 rounded-2xl text-gray-700 transition-colors active:scale-95 shadow-sm bg-white/40"><i data-lucide="chevron-left" class="w-6 h-6" stroke-width="2.5"></i></button>
+            <span class="font-black text-xl text-gray-900 tracking-wide">${months[state.currentMonth]} ${state.currentYear}</span>
+            <button onclick="app.changeMonth(1)" class="p-3 hover:bg-white/60 rounded-2xl text-gray-700 transition-colors active:scale-95 shadow-sm bg-white/40"><i data-lucide="chevron-right" class="w-6 h-6" stroke-width="2.5"></i></button>
+          </div>`;
+
+      if (studentList.length === 0) {
+        html += `<div class="glass-panel border-amber-300 text-amber-900 p-6 rounded-3xl text-base font-black flex items-center gap-4 shadow-lg"><i data-lucide="alert-triangle" class="w-8 h-8 text-amber-500 shrink-0"></i> Add students to begin! 🏃‍♂️💨</div>`;
+      } else {
+        html += `<div class="glass-panel rounded-[2rem] shadow-xl overflow-hidden w-full border-white"><div class="divide-y divide-white/40 max-h-[60vh] overflow-y-auto no-scrollbar">`;
+        const todayStr = new Date().toISOString().split('T')[0];
+        for (let i = 1; i <= daysInMonth; i++) {
+          const dateStr    = `${state.currentYear}-${String(state.currentMonth + 1).padStart(2,'0')}-${String(i).padStart(2,'0')}`;
+          const dailyData  = attendanceData[dateStr] || {};
+          const totalMarked = Object.keys(dailyData).length;
+          const isComplete = totalMarked === studentList.length && studentList.length > 0;
+          const isToday    = dateStr === todayStr;
+          html += `
+            <div onclick="app.selectDate('${dateStr}')" class="p-5 flex items-center justify-between hover:bg-white/60 cursor-pointer transition-all w-full ${isToday ? 'bg-indigo-50/50' : ''}">
+              <div class="flex items-center gap-5 min-w-0">
+                <div class="w-14 h-14 shrink-0 rounded-2xl flex flex-col items-center justify-center font-black text-xl shadow-sm border border-white/80 ${isToday ? 'bg-indigo-600 text-white shadow-indigo-500/30' : 'bg-white/60 text-gray-800'}">${i}</div>
+                <div class="min-w-0">
+                  <p class="font-black text-gray-900 text-lg flex items-center gap-2 truncate tracking-tight">${isToday ? '<span class="text-[11px] bg-indigo-100 text-indigo-800 px-2.5 py-1 rounded-lg font-black uppercase tracking-widest shrink-0 shadow-sm border border-indigo-200">Today 📍</span>' : 'Day ' + i}</p>
+                  <p class="text-sm text-gray-500 font-bold mt-1 truncate">${totalMarked === 0 ? 'Not marked yet 😴' : `<span class="text-indigo-600">${totalMarked}/${studentList.length}</span> recorded 🎯`}</p>
+                </div>
+              </div>
+              <div class="shrink-0 ml-3">${isComplete ? `<div class="w-10 h-10 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center shadow-inner border border-emerald-200"><i data-lucide="check" class="w-5 h-5" stroke-width="3"></i></div>` : `<i data-lucide="chevron-right" class="w-6 h-6 text-gray-400"></i>`}</div>
+            </div>`;
+        }
+        html += `</div></div>`;
+      }
+      return html + `</div>`;
+    };
+
+    const renderMarkAttendance = () => {
+      const studentList   = getStudents();
+      const attendanceData = getAttendance();
+      const dailyData     = attendanceData[state.selectedDate] || {};
+      const displayDate   = new Date(state.selectedDate + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+
+      let html = `
+        <div class="animate-in slide-in-from-right-8 duration-300 pb-32 px-5 w-full box-border">
+          <button onclick="app.changeTab('attendance')" class="mb-5 mt-2 flex items-center gap-1.5 text-sm font-black text-gray-600 hover:text-gray-900 transition-colors w-fit glass-panel px-4 py-2 rounded-xl shadow-sm active:scale-95">
+            <i data-lucide="chevron-left" class="w-4 h-4" stroke-width="3"></i> Back 🔙
+          </button>
+          <h1 class="text-3xl font-black text-gray-900 mb-1 tracking-tight">Mark Attendance ✍️</h1>
+          <p class="text-indigo-600 font-black text-base mb-6 tracking-wide">${displayDate} 📅</p>`;
+
+      if (studentList.length > 0) {
+        html += `
+          <div class="flex gap-3 mb-6 w-full">
+            <button onclick="app.markAllAttendance('Present')" class="flex-1 py-4 bg-emerald-100/80 backdrop-blur-md text-emerald-800 border border-emerald-300 rounded-2xl text-sm font-black hover:bg-emerald-200 active:scale-95 shadow-lg shadow-emerald-500/20">All Present 🙋‍♂️</button>
+            <button onclick="app.markAllAttendance('Absent')"  class="flex-1 py-4 bg-rose-100/80 backdrop-blur-md text-rose-800 border border-rose-300 rounded-2xl text-sm font-black hover:bg-rose-200 active:scale-95 shadow-lg shadow-rose-500/20">All Absent 🙅‍♂️</button>
+          </div>`;
+      }
+
+      html += `<div class="space-y-4 w-full">`;
+      studentList.forEach(student => {
+        const status = dailyData[student.id];
+        html += `
+          <div class="glass-panel border-white/80 rounded-3xl p-4 shadow-lg flex items-center justify-between w-full hover:bg-white/60 transition-colors">
+            <div class="flex items-center gap-4 min-w-0 flex-1 pr-2">
+              <span class="text-[12px] font-black text-indigo-700 bg-indigo-50/80 shadow-inner px-2.5 py-1.5 rounded-xl shrink-0 border border-indigo-200">${student.rollNo}</span>
+              <span class="font-black text-gray-900 text-lg truncate tracking-tight">${student.name}</span>
+            </div>
+            <div class="flex glass-input rounded-2xl p-1.5 gap-1.5 shrink-0 shadow-inner border border-white/80">
+              <button onclick="app.markAttendance('${state.selectedDate}','${student.id}','Present')" class="w-12 h-12 rounded-[1rem] text-sm font-black transition-all flex items-center justify-center ${status === 'Present' ? 'bg-emerald-500 text-white shadow-lg shadow-emerald-500/40 scale-105' : 'text-gray-500 hover:text-gray-800 bg-white/50 hover:bg-white active:scale-95 shadow-sm border border-white'}">P</button>
+              <button onclick="app.markAttendance('${state.selectedDate}','${student.id}','Absent')"  class="w-12 h-12 rounded-[1rem] text-sm font-black transition-all flex items-center justify-center ${status === 'Absent'  ? 'bg-rose-500 text-white shadow-lg shadow-rose-500/40 scale-105'    : 'text-gray-500 hover:text-gray-800 bg-white/50 hover:bg-white active:scale-95 shadow-sm border border-white'}">A</button>
+              <button onclick="app.markAttendance('${state.selectedDate}','${student.id}','Late')"    class="w-12 h-12 rounded-[1rem] text-sm font-black transition-all flex items-center justify-center ${status === 'Late'    ? 'bg-amber-500 text-white shadow-lg shadow-amber-500/40 scale-105'   : 'text-gray-500 hover:text-gray-800 bg-white/50 hover:bg-white active:scale-95 shadow-sm border border-white'}">L</button>
+            </div>
+          </div>`;
+      });
+      return html + `</div></div>`;
+    };
+
+    // ─── Sync Status Bar ───
+    const renderSyncStatus = () => {
+      const syncBtn       = document.getElementById('sync-id-btn');
+      const syncIndicator = document.getElementById('sync-indicator');
+      syncBtn.innerHTML = `<i data-lucide="key" class="w-3.5 h-3.5 text-indigo-600"></i> <span class="font-black text-indigo-900 tracking-widest">${state.masterId}</span>`;
+      let syncHtml = '';
+      if (state.syncStatus === 'connecting') syncHtml = `<i data-lucide="cloud-off" class="w-3.5 h-3.5 text-gray-500"></i><span class="text-gray-500">Syncing...</span>`;
+      else if (state.syncStatus === 'synced')  syncHtml = `<i data-lucide="cloud-check" class="w-3.5 h-3.5 text-indigo-600"></i><span class="text-indigo-700">Live 🟢</span>`;
+      else if (state.syncStatus === 'offline') syncHtml = `<i data-lucide="smartphone" class="w-3.5 h-3.5 text-indigo-600"></i><span class="text-indigo-700">Local 📱</span>`;
+      else syncHtml = `<i data-lucide="cloud-off" class="w-3.5 h-3.5 text-rose-500"></i><span class="text-rose-600">Error 🛑</span>`;
+      syncIndicator.innerHTML = syncHtml;
+      lucide.createIcons({ root: document.querySelector('.absolute.top-4') });
+    };
+
+    // ─── Modal System ───
+    const renderModalsOnly = () => {
+      const modalContainer = document.getElementById('modal-container');
+      if (state.isWaitingForAuth) {
+        modalContainer.innerHTML = `
+          <div class="fixed inset-0 z-[100] bg-gray-900/60 backdrop-blur-md flex items-center justify-center p-6 animate-in fade-in duration-200">
+            <div class="glass-panel rounded-[2rem] p-8 w-full max-w-sm shadow-2xl text-center border-white">
+              <div class="w-20 h-20 bg-indigo-50 rounded-full flex items-center justify-center mb-6 mx-auto shadow-inner animate-pulse"><i data-lucide="lock" class="w-10 h-10 text-indigo-500" stroke-width="2.5"></i></div>
+              <h3 class="text-2xl font-black text-gray-900 mb-2 tracking-tight">Vault Locked 🔒</h3>
+              <p class="text-sm text-gray-600 font-bold mb-6">Waiting for the original device to approve your request! ⏳✨</p>
+              <p class="text-[10px] text-indigo-500 font-black uppercase tracking-widest glass-input py-2.5 rounded-xl">Keep this screen open...</p>
+            </div>
+          </div>`;
+      } else if (state.rejectedMsg) {
+        modalContainer.innerHTML = `
+          <div class="fixed inset-0 z-[100] bg-gray-900/60 backdrop-blur-md flex items-center justify-center p-6 animate-in fade-in duration-200">
+            <div class="glass-panel rounded-[2rem] p-8 w-full max-w-sm shadow-2xl text-center border-white">
+              <div class="w-20 h-20 bg-rose-50 rounded-full flex items-center justify-center mb-6 mx-auto shadow-inner"><i data-lucide="shield-alert" class="w-10 h-10 text-rose-500" stroke-width="2.5"></i></div>
+              <h3 class="text-2xl font-black text-gray-900 mb-2 tracking-tight">Access Denied! 🛑</h3>
+              <p class="text-sm text-gray-600 font-bold mb-6">${state.rejectedMsg}</p>
+            </div>
+          </div>`;
+      } else if (state.authRequestToApprove) {
+        modalContainer.innerHTML = `
+          <div class="fixed inset-0 z-[100] bg-indigo-900/60 backdrop-blur-md flex items-center justify-center p-6 animate-in slide-in-from-top-10 duration-300">
+            <div class="glass-panel rounded-[2rem] p-8 w-full max-w-sm shadow-2xl border-[2px] border-indigo-400/50">
+              <div class="w-20 h-20 bg-indigo-100 rounded-full flex items-center justify-center mb-6 mx-auto shadow-inner"><i data-lucide="smartphone" class="w-10 h-10 text-indigo-600" stroke-width="2.5"></i></div>
+              <h3 class="text-2xl font-black text-center text-gray-900 mb-2 tracking-tight">Security Alert! 🚨📲</h3>
+              <p class="text-sm text-gray-600 text-center font-bold mb-8 leading-relaxed">A new device wants full access to your Master Account! Approve? 🤔</p>
+              <div class="flex gap-4">
+                <button onclick="app.approveDevice(false)" class="flex-1 py-4 glass-input hover:bg-rose-50 text-rose-600 rounded-2xl font-black shadow-sm">Reject ❌</button>
+                <button onclick="app.approveDevice(true)"  class="flex-1 py-4 bg-indigo-600 hover:bg-indigo-700 text-white rounded-2xl font-black shadow-lg">Approve ✅</button>
+              </div>
+            </div>
+          </div>`;
+      } else if (state.modalState === 'createClass') {
+        modalContainer.innerHTML = `
+          <div class="fixed inset-0 z-[100] bg-gray-900/40 backdrop-blur-sm flex items-center justify-center p-6 animate-in fade-in duration-100">
+            <div class="glass-panel rounded-[2rem] p-7 w-full max-w-sm shadow-2xl border-white animate-in zoom-in-95 duration-100">
+              <div class="flex justify-between items-center mb-6">
+                <h3 class="text-2xl font-black text-gray-900 tracking-tight">New Class ✨</h3>
+                <button onclick="app.closeAllModals()" class="w-8 h-8 flex items-center justify-center bg-white/60 text-gray-500 rounded-full hover:bg-white shadow-sm transition-all active:scale-90"><i data-lucide="x" class="w-5 h-5"></i></button>
+              </div>
+              <form onsubmit="app.handleCreateClass(event)">
+                <input id="newClassNameInput" type="text" placeholder="e.g. Period 1 - Math 📐" class="w-full glass-input rounded-2xl px-5 py-4 text-lg font-black text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100 transition-all mb-5 shadow-sm" required />
+                <button type="submit" class="w-full py-4 bg-indigo-600 hover:bg-indigo-700 text-white rounded-2xl font-black shadow-xl shadow-indigo-600/30 transition-all active:scale-95 text-base border border-indigo-500">Create Class 🚀</button>
+              </form>
+            </div>
+          </div>`;
+      } else if (state.modalState === 'renameClass') {
+        const cls = state.savedClasses.find(c => c.id === state.targetId);
+        modalContainer.innerHTML = `
+          <div class="fixed inset-0 z-[100] bg-gray-900/40 backdrop-blur-sm flex items-center justify-center p-6 animate-in fade-in duration-100">
+            <div class="glass-panel rounded-[2rem] p-7 w-full max-w-sm shadow-2xl border-white animate-in zoom-in-95 duration-100">
+              <div class="flex justify-between items-center mb-6">
+                <h3 class="text-2xl font-black text-gray-900 tracking-tight">Rename ✏️</h3>
+                <button onclick="app.closeAllModals()" class="w-8 h-8 flex items-center justify-center bg-white/60 text-gray-500 rounded-full hover:bg-white shadow-sm transition-all active:scale-90"><i data-lucide="x" class="w-5 h-5"></i></button>
+              </div>
+              <form onsubmit="app.handleRenameClass(event)">
+                <input id="renameClassNameInput" type="text" value="${cls ? cls.name : ''}" placeholder="Class Name" class="w-full glass-input rounded-2xl px-5 py-4 text-lg font-black text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100 transition-all mb-5 shadow-sm" required />
+                <button type="submit" class="w-full py-4 bg-indigo-600 hover:bg-indigo-700 text-white rounded-2xl font-black shadow-xl shadow-indigo-600/30 transition-all active:scale-95 text-base border border-indigo-500">Save Name 💾</button>
+              </form>
+            </div>
+          </div>`;
+      } else if (state.modalState === 'joinMaster') {
+        modalContainer.innerHTML = `
+          <div class="fixed inset-0 z-[100] bg-gray-900/40 backdrop-blur-sm flex items-center justify-center p-6 animate-in fade-in duration-100">
+            <div class="glass-panel rounded-[2rem] p-7 w-full max-w-sm shadow-2xl border-white animate-in zoom-in-95 duration-100">
+              <div class="flex justify-between items-center mb-5">
+                <h3 class="text-2xl font-black text-gray-900 tracking-tight">Link Account 📱💻</h3>
+                <button onclick="app.closeAllModals()" class="w-8 h-8 flex items-center justify-center bg-white/60 text-gray-500 rounded-full hover:bg-white shadow-sm transition-all active:scale-90"><i data-lucide="x" class="w-5 h-5"></i></button>
+              </div>
+              <div class="glass-input border-indigo-200 rounded-2xl p-5 mb-6 text-center shadow-inner relative overflow-hidden">
+                <div class="absolute inset-0 bg-indigo-50/50 mix-blend-overlay"></div>
+                <p class="text-[10px] font-black text-indigo-600 uppercase tracking-widest mb-1.5 relative z-10">Your Master Key 🗝️</p>
+                <p class="text-4xl font-black text-indigo-900 tracking-widest font-mono relative z-10">${state.masterId}</p>
+              </div>
+              <form onsubmit="app.handleJoinMaster(event)">
+                <label class="block text-xs font-black text-gray-600 uppercase tracking-wider mb-2 ml-1">Enter Key to Sync Devices 📲</label>
+                <input id="joinMasterIdInput" type="text" placeholder="e.g. A8B2X9" maxlength="6" class="w-full glass-input rounded-2xl px-5 py-4 text-center text-2xl font-black font-mono tracking-widest text-gray-900 placeholder:text-gray-300 focus:outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100 uppercase transition-all mb-5 shadow-sm" required />
+                <button type="submit" class="w-full py-4 bg-indigo-600 hover:bg-indigo-700 text-white rounded-2xl font-black shadow-xl shadow-indigo-600/30 transition-all active:scale-95 text-base border border-indigo-500">Request Access 🚀</button>
+              </form>
+            </div>
+          </div>`;
+      } else if (state.modalState === 'deleteClass' || state.modalState === 'deleteStudent') {
+        const isClass = state.modalState === 'deleteClass';
+        modalContainer.innerHTML = `
+          <div class="fixed inset-0 z-[100] bg-gray-900/40 backdrop-blur-sm flex items-center justify-center p-6 animate-in fade-in duration-100">
+            <div class="glass-panel rounded-[2rem] p-8 w-full max-w-sm shadow-2xl border-white text-center animate-in zoom-in-95 duration-100">
+              <div class="w-20 h-20 bg-rose-100 rounded-full flex items-center justify-center mb-6 mx-auto shadow-inner border border-rose-200">
+                <i data-lucide="alert-triangle" class="w-10 h-10 text-rose-500" stroke-width="2.5"></i>
+              </div>
+              <h3 class="text-2xl font-black text-gray-900 mb-2 tracking-tight">Are you sure? 🗑️</h3>
+              <p class="text-sm text-gray-600 font-bold mb-8">Delete this ${isClass ? 'entire class and all students' : 'student'}? This action cannot be undone! 😱</p>
+              <div class="flex gap-4">
+                <button onclick="app.closeAllModals()" class="flex-1 py-4 glass-input hover:bg-gray-50 text-gray-700 rounded-2xl font-black shadow-sm border border-gray-200 transition-all active:scale-95">Cancel ❌</button>
+                <button onclick="app.${isClass ? 'confirmDeleteClass' : 'confirmDeleteStudent'}()" class="flex-1 py-4 bg-rose-500 hover:bg-rose-600 text-white rounded-2xl font-black shadow-xl shadow-rose-500/30 transition-all active:scale-95 border border-rose-400">Delete 🚨</button>
+              </div>
+            </div>
+          </div>`;
+      } else {
+        modalContainer.innerHTML = '';
+      }
+      lucide.createIcons({ root: modalContainer });
+    };
+
+    // ─── Core Render Engine ───
+    const render = () => {
+      if (state.isWaitingForAuth || state.rejectedMsg) {
+        renderSyncStatus(); renderModalsOnly(); return;
+      }
+
+      const content   = document.getElementById('app-content');
+      const bottomNav = document.getElementById('bottom-nav');
+
+      renderSyncStatus();
+      renderModalsOnly();
+
+      // Main view
+      if      (state.activeTab === 'classes')         content.innerHTML = renderClassesDashboard();
+      else if (state.activeTab === 'directory')        content.innerHTML = renderDirectory();
+      else if (state.activeTab === 'student_detail')   content.innerHTML = renderStudentDetail();
+      else if (state.activeTab === 'attendance')       content.innerHTML = renderAttendanceCalendar();
+      else if (state.activeTab === 'mark_attendance')  content.innerHTML = renderMarkAttendance();
+
+      // ── Floating Liquid Glass Tab Bar ──
+      const isCls = state.activeTab === 'classes';
+      const isDir = state.activeTab === 'directory' || state.activeTab === 'student_detail';
+      const isAtt = state.activeTab === 'attendance' || state.activeTab === 'mark_attendance';
+
+      // Preserve inline state across renders
+      const wasInline = bottomNav.classList.contains('nav-inline');
+
+      bottomNav.innerHTML = `
+        <button onclick="app.changeTab('classes')" class="tab-btn ${isCls ? 'active' : ''}">
+          <span class="tab-icon"><i data-lucide="library" class="w-5 h-5" stroke-width="${isCls ? '2.5' : '2'}"></i></span>
+          <span class="tab-label">Classes</span>
+        </button>
+        <button onclick="app.changeTab('directory')" class="tab-btn ${isDir ? 'active' : ''}">
+          <span class="tab-icon"><i data-lucide="users" class="w-5 h-5" stroke-width="${isDir ? '2.5' : '2'}"></i></span>
+          <span class="tab-label">Roster</span>
+        </button>
+        <button onclick="app.changeTab('attendance')" class="tab-btn ${isAtt ? 'active' : ''}">
+          <span class="tab-icon"><i data-lucide="calendar" class="w-5 h-5" stroke-width="${isAtt ? '2.5' : '2'}"></i></span>
+          <span class="tab-label">Attend</span>
+        </button>`;
+
+      // Re-apply inline state if it was active
+      if (wasInline) bottomNav.classList.add('nav-inline');
+
+      lucide.createIcons();
+    };
+
+    render();
+    initAuth();
+  </script>
+</body>
+</html>

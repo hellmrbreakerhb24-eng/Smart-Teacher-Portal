@@ -1,0 +1,6 @@
+{
+  "name": "Smart Teacher",
+  "description": "Smart Teacher Portal for managing classes, student rosters, exam marks, attendance calendar, AI performance analysis, and multi-device Master Key sync.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

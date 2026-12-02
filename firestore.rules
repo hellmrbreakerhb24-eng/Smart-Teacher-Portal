@@ -1,0 +1,160 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidMasterKey(id) {
+      return id is string && id.size() == 6 && id.matches('^[A-Z0-9]{6}$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidUidList(listVal, ownerId) {
+      return listVal is list &&
+             listVal.size() >= 1 &&
+             listVal.size() <= 20 &&
+             ownerId in listVal &&
+             listVal[0] is string;
+    }
+
+    function isValidPendingStatus(status) {
+      return status in ['none', 'pending', 'approved', 'rejected'];
+    }
+
+    function isValidUserAccount(data) {
+      return data.userId is string && isValidId(data.userId) &&
+             data.activeMasterId is string && isValidMasterKey(data.activeMasterId) &&
+             data.deviceId is string && data.deviceId.size() >= 3 && data.deviceId.size() <= 40 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidMasterProfile(data, expectedMasterId) {
+      return data.masterId is string && data.masterId == expectedMasterId &&
+             data.ownerId is string && isValidId(data.ownerId) &&
+             isValidUidList(data.approvedUids, data.ownerId) &&
+             isValidPendingStatus(data.pendingStatus) &&
+             (!('pendingRequesterUid' in data) || (data.pendingRequesterUid is string && data.pendingRequesterUid.size() <= 128)) &&
+             (!('pendingDeviceLabel' in data) || (data.pendingDeviceLabel is string && data.pendingDeviceLabel.size() <= 40)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidClassRoom(data, expectedMasterId) {
+      return data.masterId is string && data.masterId == expectedMasterId &&
+             data.ownerId is string && isValidId(data.ownerId) &&
+             isValidUidList(data.memberUids, data.ownerId) &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 100 &&
+             data.sortOrder is int &&
+             data.students is list && data.students.size() <= 250 &&
+             data.attendance is map &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    // --- 1. USER ACCOUNTS (Private to Owner) ---
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+      allow list: if isSignedIn() && request.auth.uid == userId;
+
+      allow create: if isSignedIn() &&
+                       isValidId(userId) &&
+                       request.auth.uid == userId &&
+                       isValidUserAccount(incoming()) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll(['userId', 'activeMasterId', 'deviceId', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'activeMasterId', 'deviceId', 'createdAt', 'updatedAt']);
+
+      allow update: if isSignedIn() &&
+                       isValidId(userId) &&
+                       request.auth.uid == userId &&
+                       isValidUserAccount(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['activeMasterId', 'deviceId', 'updatedAt']);
+
+      allow delete: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+    }
+
+    // --- 2. MASTER PROFILES (Sync Metadata & Pairing Approval) ---
+    match /masterProfiles/{masterId} {
+      // No student PII is stored here; signed-in users may look up a 6-char Master Key by exact ID
+      allow get: if isSignedIn() && isValidMasterKey(masterId);
+      allow list: if isSignedIn() && request.auth.uid in resource.data.approvedUids;
+
+      allow create: if isSignedIn() &&
+                       isValidMasterKey(masterId) &&
+                       isValidMasterProfile(incoming(), masterId) &&
+                       incoming().ownerId == request.auth.uid &&
+                       request.auth.uid in incoming().approvedUids &&
+                       incoming().keys().hasAll(['masterId', 'ownerId', 'approvedUids', 'pendingStatus', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['masterId', 'ownerId', 'approvedUids', 'pendingRequesterUid', 'pendingDeviceLabel', 'pendingStatus', 'createdAt', 'updatedAt']);
+
+      allow update: if isSignedIn() &&
+                       isValidMasterKey(masterId) &&
+                       isValidMasterProfile(incoming(), masterId) &&
+                       incoming().masterId == existing().masterId &&
+                       incoming().ownerId == existing().ownerId &&
+                       incoming().createdAt == existing().createdAt && (
+                         // Tier 1: Approved device / owner managing pairing approvals
+                         (request.auth.uid in existing().approvedUids &&
+                          incoming().diff(existing()).affectedKeys().hasOnly(['approvedUids', 'pendingRequesterUid', 'pendingDeviceLabel', 'pendingStatus', 'updatedAt'])) ||
+                         // Tier 2: Unapproved user requesting device pairing
+                         (!(request.auth.uid in existing().approvedUids) &&
+                          incoming().pendingRequesterUid == request.auth.uid &&
+                          incoming().pendingStatus == 'pending' &&
+                          incoming().diff(existing()).affectedKeys().hasOnly(['pendingRequesterUid', 'pendingDeviceLabel', 'pendingStatus', 'updatedAt']))
+                       );
+
+      allow delete: if isSignedIn() && isValidMasterKey(masterId) && existing().ownerId == request.auth.uid;
+
+      // --- 3. CLASSES SUBCOLLECTION (Students, Marks, Attendance) ---
+      match /classes/{classId} {
+        allow get: if isSignedIn() && isValidMasterKey(masterId) && isValidId(classId) &&
+                      resource != null && request.auth.uid in existing().memberUids;
+
+        allow list: if isSignedIn() && isValidMasterKey(masterId) &&
+                       request.auth.uid in resource.data.memberUids;
+
+        allow create: if isSignedIn() &&
+                         isValidMasterKey(masterId) &&
+                         isValidId(classId) &&
+                         isValidClassRoom(incoming(), masterId) &&
+                         request.auth.uid in incoming().memberUids &&
+                         incoming().keys().hasAll(['masterId', 'ownerId', 'memberUids', 'name', 'sortOrder', 'students', 'attendance', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['masterId', 'ownerId', 'memberUids', 'name', 'sortOrder', 'students', 'attendance', 'createdAt', 'updatedAt']) &&
+                         exists(/databases/$(database)/documents/masterProfiles/$(masterId)) &&
+                         request.auth.uid in get(/databases/$(database)/documents/masterProfiles/$(masterId)).data.approvedUids;
+
+        allow update: if isSignedIn() &&
+                         isValidMasterKey(masterId) &&
+                         isValidId(classId) &&
+                         isValidClassRoom(incoming(), masterId) &&
+                         request.auth.uid in existing().memberUids &&
+                         incoming().masterId == existing().masterId &&
+                         incoming().ownerId == existing().ownerId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['name', 'sortOrder', 'students', 'attendance', 'memberUids', 'updatedAt']);
+
+        allow delete: if isSignedIn() && isValidMasterKey(masterId) && isValidId(classId) &&
+                         request.auth.uid in existing().memberUids;
+      }
+    }
+  }
+}

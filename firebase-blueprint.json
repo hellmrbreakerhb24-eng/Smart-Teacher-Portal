@@ -1,0 +1,68 @@
+{
+  "entities": {
+    "MasterProfile": {
+      "title": "MasterProfile",
+      "description": "Smart Teacher Master Key profile for multi-device approval and sync.",
+      "type": "object",
+      "properties": {
+        "masterId": { "type": "string", "description": "6-character uppercase Master Key." },
+        "ownerId": { "type": "string", "description": "Creator Firebase Auth UID." },
+        "approvedUids": { "type": "array", "description": "Bounded list of approved UIDs (max 20)." },
+        "pendingRequesterUid": { "type": "string", "description": "UID of device requesting access." },
+        "pendingDeviceLabel": { "type": "string", "description": "Device ID label of requester." },
+        "pendingStatus": {
+          "type": "string",
+          "enum": ["none", "pending", "approved", "rejected"],
+          "description": "Device pairing request status."
+        },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["masterId", "ownerId", "approvedUids", "pendingStatus", "createdAt", "updatedAt"]
+    },
+    "ClassRoom": {
+      "title": "ClassRoom",
+      "description": "Class containing student roster, exam marks, and daily attendance records.",
+      "type": "object",
+      "properties": {
+        "masterId": { "type": "string", "description": "Parent Master Key ID." },
+        "ownerId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "memberUids": { "type": "array", "description": "Denormalized approved UIDs (max 20)." },
+        "name": { "type": "string", "description": "Class display name." },
+        "sortOrder": { "type": "integer", "description": "Creation order timestamp." },
+        "students": { "type": "array", "description": "Bounded list of student objects with marks." },
+        "attendance": { "type": "object", "description": "Map of YYYY-MM-DD -> { studentId: Present|Absent|Late }." },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["masterId", "ownerId", "memberUids", "name", "sortOrder", "students", "attendance", "createdAt", "updatedAt"]
+    },
+    "UserAccount": {
+      "title": "UserAccount",
+      "description": "Maps a signed-in user UID to their active 6-character Master Key.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "activeMasterId": { "type": "string" },
+        "deviceId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "activeMasterId", "deviceId", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserAccount" },
+      "description": "Private user account mapping to active Master Key."
+    },
+    "/masterProfiles/{masterId}": {
+      "schema": { "$ref": "#/entities/MasterProfile" },
+      "description": "Master Key sync metadata and device approval state."
+    },
+    "/masterProfiles/{masterId}/classes/{classId}": {
+      "schema": { "$ref": "#/entities/ClassRoom" },
+      "description": "Classes with student rosters, marks, and attendance maps."
+    }
+  }
+}
