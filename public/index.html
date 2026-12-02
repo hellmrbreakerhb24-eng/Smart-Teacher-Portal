@@ -1,0 +1,2173 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Smart Teacher Portal</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    :root {
+      --bg-base:           #f0f2f7;
+      --bg-grad-1:         hsla(253,16%,7%,0.05);
+      --bg-grad-2:         hsla(225,39%,30%,0.05);
+      --bg-grad-3:         hsla(339,49%,30%,0.05);
+      --glass-bg:          rgba(255,255,255,0.62);
+      --glass-border:      rgba(255,255,255,0.88);
+      --glass-shadow:      rgba(31,38,135,0.08);
+      --glass-sheen:       linear-gradient(180deg, rgba(255,255,255,0.52) 0%, transparent 70%);
+      --input-bg:          rgba(255,255,255,0.74);
+      --input-border:      rgba(255,255,255,0.92);
+      --surface:           rgba(255,255,255,0.68);
+      --card-divide:       rgba(255,255,255,0.45);
+      --text-primary:      #0f1626;
+      --text-secondary:    #52596b;
+      --text-muted:        #8e97ab;
+      --accent:            #6366f1;
+      --accent-hover:      #4f52e3;
+      --accent-text:       #ffffff;
+      --accent-shadow:     rgba(99,102,241,0.32);
+      --accent-light:      rgba(99,102,241,0.10);
+      --nav-bg:            linear-gradient(180deg, rgba(255,255,255,0.90) 0%, rgba(242,245,255,0.72) 100%);
+      --nav-border:        rgba(255,255,255,0.95);
+      --nav-shadow:        0 -16px 48px rgba(0,0,0,0.08), 0 18px 40px rgba(31,38,135,0.12), inset 0 2px 6px rgba(255,255,255,0.95);
+      --nav-sheen:         linear-gradient(180deg, rgba(255,255,255,0.65) 0%, transparent 55%);
+      --tab-idle:          rgba(95,102,130,0.68);
+      --tab-hover-bg:      rgba(255,255,255,0.45);
+      --overlay-bg:        rgba(10,12,30,0.48);
+      --modal-bg:          rgba(255,255,255,0.82);
+      --container-bg:      transparent;
+      --container-border:  rgba(255,255,255,0.48);
+    }
+
+    [data-theme="dark"] {
+      --bg-base:           #0c0e1a;
+      --bg-grad-1:         hsla(235,60%,18%,0.42);
+      --bg-grad-2:         hsla(250,55%,20%,0.32);
+      --bg-grad-3:         hsla(220,50%,15%,0.22);
+      --glass-bg:          rgba(18,22,44,0.78);
+      --glass-border:      rgba(120,130,200,0.16);
+      --glass-shadow:      rgba(0,0,0,0.48);
+      --glass-sheen:       linear-gradient(180deg, rgba(255,255,255,0.05) 0%, transparent 65%);
+      --input-bg:          rgba(22,28,55,0.74);
+      --input-border:      rgba(100,110,180,0.2);
+      --surface:           rgba(22,28,55,0.72);
+      --card-divide:       rgba(255,255,255,0.06);
+      --text-primary:      rgba(232,236,255,0.95);
+      --text-secondary:    rgba(165,175,225,0.82);
+      --text-muted:        rgba(110,120,185,0.66);
+      --accent:            #818cf8;
+      --accent-hover:      #9399f9;
+      --accent-text:       #ffffff;
+      --accent-shadow:     rgba(129,140,248,0.28);
+      --accent-light:      rgba(129,140,248,0.14);
+      --nav-bg:            linear-gradient(180deg, rgba(20,25,52,0.90) 0%, rgba(13,16,36,0.84) 100%);
+      --nav-border:        rgba(120,130,210,0.22);
+      --nav-shadow:        0 -16px 48px rgba(0,0,0,0.52), 0 18px 40px rgba(0,0,0,0.45), inset 0 1px 0 rgba(150,160,240,0.18);
+      --nav-sheen:         linear-gradient(180deg, rgba(255,255,255,0.06) 0%, transparent 60%);
+      --tab-idle:          rgba(145,155,215,0.62);
+      --tab-hover-bg:      rgba(255,255,255,0.07);
+      --overlay-bg:        rgba(5,7,20,0.74);
+      --modal-bg:          rgba(18,22,44,0.92);
+      --container-bg:      rgba(14,17,34,0.32);
+      --container-border:  rgba(100,110,200,0.14);
+    }
+
+    [data-theme="cyber"] {
+      --bg-base:           #070910;
+      --bg-grad-1:         hsla(240,75%,22%,0.24);
+      --bg-grad-2:         hsla(270,65%,18%,0.2);
+      --bg-grad-3:         hsla(220,60%,14%,0.14);
+      --glass-bg:          rgba(10,12,26,0.8);
+      --glass-border:      rgba(100,108,218,0.16);
+      --glass-shadow:      rgba(0,0,0,0.55);
+      --glass-sheen:       linear-gradient(180deg, rgba(120,130,255,0.06) 0%, transparent 65%);
+      --input-bg:          rgba(14,17,36,0.76);
+      --input-border:      rgba(90,100,200,0.18);
+      --surface:           rgba(14,17,36,0.72);
+      --card-divide:       rgba(90,100,200,0.08);
+      --text-primary:      rgba(218,222,252,0.95);
+      --text-secondary:    rgba(155,165,225,0.78);
+      --text-muted:        rgba(95,105,170,0.65);
+      --accent:            #7c83f7;
+      --accent-hover:      #9099f9;
+      --accent-text:       #ffffff;
+      --accent-shadow:     rgba(124,131,247,0.26);
+      --accent-light:      rgba(124,131,247,0.14);
+      --nav-bg:            linear-gradient(180deg, rgba(12,14,32,0.92) 0%, rgba(7,8,20,0.88) 100%);
+      --nav-border:        rgba(110,118,230,0.20);
+      --nav-shadow:        0 -20px 60px rgba(40,50,180,0.16), 0 20px 44px rgba(0,0,0,0.55), inset 0 1px 0 rgba(120,128,250,0.15);
+      --nav-sheen:         linear-gradient(180deg, rgba(110,120,255,0.08) 0%, transparent 60%);
+      --tab-idle:          rgba(135,145,220,0.58);
+      --tab-hover-bg:      rgba(100,110,255,0.08);
+      --overlay-bg:        rgba(4,5,14,0.8);
+      --modal-bg:          rgba(10,12,28,0.94);
+      --container-bg:      rgba(8,10,22,0.42);
+      --container-border:  rgba(90,100,210,0.12);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      -webkit-tap-highlight-color: transparent;
+      background-color: var(--bg-base);
+      transition: background-color 0.4s ease;
+    }
+    .pb-safe-offset-2 { padding-bottom: calc(env(safe-area-inset-bottom) + 0.8rem); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    .bg-mesh {
+      background-color: var(--bg-base);
+      background-image:
+        radial-gradient(ellipse 80% 55% at 12% 5%,  var(--bg-grad-1) 0%, transparent 65%),
+        radial-gradient(ellipse 65% 45% at 88% 92%, var(--bg-grad-2) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 35% at 50% 50%, var(--bg-grad-3) 0%, transparent 70%);
+      transition: background-color 0.5s ease;
+    }
+
+    .glass-panel {
+      background: var(--glass-bg);
+      backdrop-filter: blur(28px) saturate(185%);
+      -webkit-backdrop-filter: blur(28px) saturate(185%);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 8px 32px var(--glass-shadow), inset 0 1px 0 rgba(255,255,255,0.14);
+      position: relative;
+      transition: background 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+    }
+    .glass-panel::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: var(--glass-sheen);
+      border-radius: inherit;
+      pointer-events: none;
+    }
+
+    .glass-input {
+      background: var(--input-bg);
+      backdrop-filter: blur(16px) saturate(150%);
+      -webkit-backdrop-filter: blur(16px) saturate(150%);
+      border: 1px solid var(--input-border);
+      box-shadow: inset 0 2px 6px rgba(0,0,0,0.06);
+      color: var(--text-primary);
+    }
+
+    .app-container {
+      background: var(--container-bg);
+      border-color: var(--container-border) !important;
+    }
+
+    /* Kyant0 LiquidBottomTabs Web Twin: Translucent Floating Lens Capsule over Tab Strip */
+    .floating-tab-bar {
+      background: var(--nav-bg);
+      backdrop-filter: blur(44px) saturate(220%);
+      -webkit-backdrop-filter: blur(44px) saturate(220%);
+      border: 1px solid var(--nav-border);
+      box-shadow: var(--nav-shadow), 0 24px 64px rgba(0,0,0,0.18);
+      border-radius: 9999px;
+      padding: 5px;
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: 1fr;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+      user-select: none;
+      touch-action: pan-y;
+    }
+    .floating-tab-bar::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0; height: 50%;
+      background: var(--nav-sheen);
+      border-radius: inherit;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .lens-thumb {
+      position: absolute;
+      top: 5px;
+      bottom: 5px;
+      left: 5px;
+      border-radius: 9999px;
+      backdrop-filter: blur(8px) saturate(220%) brightness(1.06);
+      -webkit-backdrop-filter: blur(8px) saturate(220%) brightness(1.06);
+      background: linear-gradient(135deg, rgba(255,255,255,0.30), rgba(99,102,241,0.16));
+      border: 1px solid rgba(255,255,255,0.62);
+      box-shadow:
+        0 6px 20px var(--accent-shadow),
+        inset 0 1px 1px rgba(255,255,255,0.65),
+        inset 0 -1px 2px rgba(99,102,241,0.18);
+      pointer-events: none;
+      z-index: 2;
+      transition: transform 0.42s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .floating-tab-bar.nav-inline { padding: 4px; }
+    .floating-tab-bar.nav-inline .lens-thumb { top: 4px; bottom: 4px; left: 4px; }
+
+    .tab-btn {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      min-height: 50px;
+      padding: 6px 4px;
+      border: none;
+      border-radius: 9999px;
+      background: transparent;
+      cursor: pointer;
+      color: var(--tab-idle);
+      transition: color 0.3s ease, transform 0.25s ease;
+      outline: none;
+    }
+    .tab-btn.active { color: var(--accent); }
+    .tab-btn:active { transform: scale(0.94); }
+    .tab-icon { display: flex; align-items: center; justify-content: center; position: relative; }
+    .tab-label {
+      font-size: 8.5px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      line-height: 1;
+      white-space: nowrap;
+      max-height: 16px;
+      opacity: 1;
+      transition: max-height 0.35s ease, opacity 0.25s ease;
+    }
+    .floating-tab-bar.nav-inline .tab-btn { min-height: 44px; gap: 0; }
+    .floating-tab-bar.nav-inline .tab-label { max-height: 0; opacity: 0; overflow: hidden; }
+
+    .theme-toggle-btn {
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      border-radius: 50%;
+      width: 34px; height: 34px;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 16px var(--glass-shadow);
+      transition: transform 0.25s ease;
+      flex-shrink: 0;
+    }
+    .theme-toggle-btn:hover { transform: scale(1.1); }
+
+    [data-theme="dark"] .text-gray-900, [data-theme="cyber"] .text-gray-900 { color: var(--text-primary) !important; }
+    [data-theme="dark"] .text-gray-800, [data-theme="cyber"] .text-gray-800 { color: rgba(210,215,252,0.92) !important; }
+    [data-theme="dark"] .text-gray-700, [data-theme="cyber"] .text-gray-700 { color: var(--text-secondary) !important; }
+    [data-theme="dark"] .text-gray-600, [data-theme="cyber"] .text-gray-600 { color: var(--text-secondary) !important; }
+    [data-theme="dark"] .text-gray-500, [data-theme="cyber"] .text-gray-500 { color: var(--text-muted) !important; }
+    [data-theme="dark"] .text-gray-400, [data-theme="cyber"] .text-gray-400 { color: var(--text-muted) !important; }
+    [data-theme="dark"] .text-indigo-600, [data-theme="cyber"] .text-indigo-600 { color: var(--accent) !important; }
+    [data-theme="dark"] .text-indigo-700, [data-theme="cyber"] .text-indigo-700 { color: var(--accent) !important; }
+    [data-theme="dark"] .text-indigo-800, [data-theme="cyber"] .text-indigo-800 { color: rgba(185,190,255,0.94) !important; }
+    [data-theme="dark"] .text-indigo-900, [data-theme="cyber"] .text-indigo-900 { color: rgba(205,210,255,0.96) !important; }
+    [data-theme="dark"] .bg-white, [data-theme="cyber"] .bg-white { background-color: var(--surface) !important; }
+    [data-theme="dark"] .bg-white\/60, [data-theme="cyber"] .bg-white\/60 { background: var(--surface) !important; }
+    [data-theme="dark"] .bg-white\/70, [data-theme="cyber"] .bg-white\/70 { background: var(--surface) !important; }
+    [data-theme="dark"] .bg-white\/80, [data-theme="cyber"] .bg-white\/80 { background: var(--surface) !important; }
+    [data-theme="dark"] .bg-indigo-50, [data-theme="cyber"] .bg-indigo-50 { background: var(--accent-light) !important; }
+    [data-theme="dark"] .bg-indigo-100, [data-theme="cyber"] .bg-indigo-100 { background: var(--accent-light) !important; }
+    [data-theme="dark"] .border-white, [data-theme="cyber"] .border-white { border-color: var(--glass-border) !important; }
+    [data-theme="dark"] .border-white\/80, [data-theme="cyber"] .border-white\/80 { border-color: var(--glass-border) !important; }
+    [data-theme="dark"] input, [data-theme="dark"] textarea, [data-theme="dark"] select,
+    [data-theme="cyber"] input, [data-theme="cyber"] textarea, [data-theme="cyber"] select {
+      background: var(--input-bg) !important;
+      border-color: var(--input-border) !important;
+      color: var(--text-primary) !important;
+    }
+
+    .ai-text-gradient {
+      background: linear-gradient(135deg, #6366f1, #d946ef, #f43f5e);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+  </style>
+</head>
+
+<body class="bg-mesh font-sans flex justify-center selection:bg-indigo-200 w-full overflow-x-hidden relative min-h-[100dvh]">
+  <div class="app-container w-full max-w-md relative flex flex-col shadow-2xl border-x overflow-x-hidden min-h-[100dvh]">
+
+    <!-- Top Floating Status Bar -->
+    <div id="top-bar" class="hidden absolute top-4 left-4 right-4 z-40 justify-between items-center pointer-events-none gap-2">
+      <button onclick="app.openModal('accountKey')"
+        class="pointer-events-auto glass-panel px-3 py-1.5 rounded-2xl text-xs font-black tracking-wider flex items-center gap-1.5 text-gray-800 hover:text-indigo-600 transition-all active:scale-95 shadow-sm"
+        id="sync-id-btn">
+      </button>
+
+      <div class="flex items-center gap-2 pointer-events-auto">
+        <button class="theme-toggle-btn" onclick="cycleTheme()" title="Switch theme">
+          <span id="theme-icon" style="font-size:15px; line-height:1;">☀️</span>
+        </button>
+        <div id="sync-indicator" class="glass-panel px-3 py-1.5 rounded-2xl text-[10px] font-black tracking-widest uppercase flex items-center gap-1.5 shadow-sm">
+        </div>
+      </div>
+    </div>
+
+    <!-- Main View -->
+    <main id="app-content" class="flex-1 overflow-y-auto overflow-x-hidden no-scrollbar w-full pt-16">
+    </main>
+
+    <!-- Modals -->
+    <div id="modal-container" class="z-50 relative"></div>
+
+    <!-- Floating Refractive Liquid Glass Tab Bar -->
+    <div id="bottom-nav-wrap" class="hidden absolute bottom-5 left-0 right-0 z-30 pointer-events-none justify-center px-3 pb-safe-offset-2">
+      <nav class="floating-tab-bar pointer-events-auto w-full max-w-[410px]" id="bottom-nav">
+      </nav>
+    </div>
+  </div>
+
+  <!-- Theme & Toast Helpers -->
+  <script>
+    const THEMES = ['light', 'dark', 'cyber'];
+    const THEME_ICONS = { light: '☀️', dark: '🌙', cyber: '🤖' };
+    let themeIdx = 0;
+
+    function applyTheme(idx) {
+      const theme = THEMES[idx] || 'light';
+      document.documentElement.setAttribute('data-theme', theme);
+      const iconEl = document.getElementById('theme-icon');
+      if (iconEl) iconEl.textContent = THEME_ICONS[theme];
+      localStorage.setItem('teacher-theme', String(idx));
+    }
+
+    function cycleTheme() {
+      themeIdx = (themeIdx + 1) % THEMES.length;
+      applyTheme(themeIdx);
+    }
+
+    const savedTheme = localStorage.getItem('teacher-theme');
+    if (savedTheme !== null) {
+      themeIdx = parseInt(savedTheme, 10) % THEMES.length;
+    }
+    applyTheme(themeIdx);
+
+    function esc(value) {
+      return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+  </script>
+
+  <!-- Unified Cloud Firestore + Hardcoded 3-End Engine (Linked 1:1 with Android App) -->
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signInWithRedirect,
+      getRedirectResult,
+      signOut,
+      onAuthStateChanged
+    } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
+    import {
+      getFirestore,
+      collection,
+      doc,
+      getDoc,
+      getDocs,
+      setDoc,
+      updateDoc,
+      deleteDoc,
+      onSnapshot,
+      query,
+      where,
+      serverTimestamp
+    } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
+
+    const PORTAL_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyCUl2XRd1gSQItc2BsRjHLBAxELvurwKWg",
+      authDomain: "gen-lang-client-0242174231.firebaseapp.com",
+      projectId: "gen-lang-client-0242174231",
+      storageBucket: "gen-lang-client-0242174231.firebasestorage.app",
+      messagingSenderId: "190323009658",
+      appId: "1:190323009658:web:e927254a82876cf30ab3c3"
+    };
+    const FIRESTORE_DATABASE_ID = "ai-studio-android-1c9722a9-89e5-4e5f-909d-703842ad1d6e";
+    const HARDCODED_PRINCIPAL_EMAIL = "hellmrbreakerhb24@gmail.com";
+
+    const normalizeEmail = (e) => (e || '').trim().toLowerCase();
+    const isPrincipalEmail = (e) => normalizeEmail(e) === HARDCODED_PRINCIPAL_EMAIL;
+    const isValidSixDigitCode = (c) => /^[0-9]{6}$/.test((c || '').trim());
+
+    /**
+     * Exact byte-for-byte twin of Android PortalConfig.deterministicSixDigitCode():
+     * SHA-256("STP-V1:" + lowercaseEmail) -> big-endian uint32 -> % 900000 + 100000
+     */
+    async function deterministicSixDigitCode(email) {
+      const clean = normalizeEmail(email);
+      const data = new TextEncoder().encode('STP-V1:' + clean);
+      const digest = await crypto.subtle.digest('SHA-256', data);
+      const view = new DataView(digest);
+      const uint32 = view.getUint32(0, false);
+      return String((uint32 % 900000) + 100000);
+    }
+
+    const SCHOOL_MASTER_CODE = await deterministicSixDigitCode(HARDCODED_PRINCIPAL_EMAIL);
+
+    const fbApp = initializeApp(PORTAL_FIREBASE_CONFIG);
+    const auth = getAuth(fbApp);
+    const db = getFirestore(fbApp, FIRESTORE_DATABASE_ID);
+
+    const todayIsoDate = () => {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    };
+
+    const generateDeviceId = () => 'WEB-' + Math.random().toString(36).slice(2, 10).toUpperCase();
+    const generateClassId = () => 'CLS-' + Date.now().toString(36).toUpperCase();
+    const generateNoticeId = () => 'NTC-' + Date.now().toString(36).toUpperCase();
+    const generateComplaintId = () => 'CMP-' + Date.now().toString(36).toUpperCase();
+
+    const state = {
+      user: null,
+      authLoading: true,
+      sessionStatus: 'SIGNED_OUT', // SIGNED_OUT | NEEDS_VERIFICATION | ACTIVE | REVOKED
+      selectedRole: 'teacher',
+      activeRole: 'student',
+      assignedCode: '',
+      deviceId: localStorage.getItem('stp_web_device_id') || generateDeviceId(),
+      activeTab: 'classes',
+      activeClassId: localStorage.getItem('stp_web_active_class') || null,
+      expandedOverviewClassId: null,
+      selectedStudentId: null,
+      selectedDate: todayIsoDate(),
+      currentMonth: new Date().getMonth(),
+      currentYear: new Date().getFullYear(),
+      isAddingStudent: false,
+      isAddingNotice: false,
+      isAddingComplaint: false,
+      isAddingTeacher: false,
+      teacherPreviewCode: '',
+      studentPreviewCode: '',
+      teacherAttStatus: 'Present',
+      teacherAttNote: '',
+      classes: [],
+      teacherAttendance: [],
+      notices: [],
+      complaints: [],
+      accessGrants: [],
+      myGrant: null,
+      syncStatus: 'connecting',
+      modalState: null,
+      targetId: null,
+      authError: null,
+      toastMessage: null,
+      isNavInline: false
+    };
+
+    localStorage.setItem('stp_web_device_id', state.deviceId);
+
+    const showToast = (msg) => {
+      state.toastMessage = msg;
+      render();
+      setTimeout(() => {
+        if (state.toastMessage === msg) {
+          state.toastMessage = null;
+          render();
+        }
+      }, 3400);
+    };
+
+    const userDocRef = (uid) => doc(db, 'users', uid);
+    const grantDocRef = (code) => doc(db, 'accessGrants', code);
+    const masterDocRef = () => doc(db, 'masterProfiles', SCHOOL_MASTER_CODE);
+    const classesColRef = () => collection(db, 'masterProfiles', SCHOOL_MASTER_CODE, 'classes');
+    const teacherAttendanceColRef = () => collection(db, 'masterProfiles', SCHOOL_MASTER_CODE, 'teacherAttendance');
+    const noticesColRef = () => collection(db, 'masterProfiles', SCHOOL_MASTER_CODE, 'notices');
+    const complaintsColRef = () => collection(db, 'masterProfiles', SCHOOL_MASTER_CODE, 'complaints');
+
+    let unsubs = [];
+    const clearListeners = () => {
+      unsubs.forEach(fn => { try { fn(); } catch (_) {} });
+      unsubs = [];
+    };
+
+    async function fetchOwnerId() {
+      const mSnap = await getDoc(masterDocRef());
+      return (mSnap.exists() && mSnap.data().ownerId) ? mSnap.data().ownerId : state.user.uid;
+    }
+
+    async function bootstrapPrincipalDocuments() {
+      const uid = state.user.uid;
+      const email = normalizeEmail(state.user.email);
+      const displayName = (state.user.displayName || email.split('@')[0] || 'Principal').slice(0, 80);
+
+      const mSnap = await getDoc(masterDocRef());
+      if (!mSnap.exists()) {
+        await setDoc(masterDocRef(), {
+          masterId: SCHOOL_MASTER_CODE,
+          ownerId: uid,
+          ownerEmail: email,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp()
+        });
+      } else if (mSnap.data().ownerId !== uid) {
+        await updateDoc(masterDocRef(), { ownerId: uid, updatedAt: serverTimestamp() });
+      }
+
+      const gSnap = await getDoc(grantDocRef(SCHOOL_MASTER_CODE));
+      if (!gSnap.exists()) {
+        await setDoc(grantDocRef(SCHOOL_MASTER_CODE), {
+          code: SCHOOL_MASTER_CODE,
+          schoolCode: SCHOOL_MASTER_CODE,
+          email,
+          displayName,
+          role: 'principal',
+          rollNo: '',
+          classId: '',
+          className: '',
+          issuedByUid: uid,
+          issuedByEmail: email,
+          boundUid: uid,
+          revoked: false,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp()
+        });
+      }
+
+      const uSnap = await getDoc(userDocRef(uid));
+      const userPayload = {
+        userId: uid,
+        activeMasterId: SCHOOL_MASTER_CODE,
+        assignedCode: SCHOOL_MASTER_CODE,
+        deviceId: state.deviceId,
+        role: 'principal',
+        displayName,
+        email,
+        updatedAt: serverTimestamp()
+      };
+      if (!uSnap.exists()) {
+        await setDoc(userDocRef(uid), { ...userPayload, createdAt: serverTimestamp() });
+      } else {
+        await updateDoc(userDocRef(uid), userPayload);
+      }
+    }
+
+    async function bootstrapSessionForUser(user) {
+      clearListeners();
+      state.authError = null;
+      const email = normalizeEmail(user.email);
+      if (!email) {
+        state.sessionStatus = 'NEEDS_VERIFICATION';
+        state.authError = 'Verified Gmail address required.';
+        render();
+        return;
+      }
+
+      if (isPrincipalEmail(email)) {
+        state.selectedRole = 'principal';
+      }
+
+      const savedCode = localStorage.getItem('stp_verified_code_' + email) || '';
+      try {
+        const uSnap = await getDoc(userDocRef(user.uid));
+        const storedCode = uSnap.exists() ? (uSnap.data().assignedCode || '') : savedCode;
+
+        if (isPrincipalEmail(email) && (storedCode === SCHOOL_MASTER_CODE || savedCode === SCHOOL_MASTER_CODE)) {
+          await bootstrapPrincipalDocuments();
+          localStorage.setItem('stp_verified_code_' + email, SCHOOL_MASTER_CODE);
+          attachLiveListeners(SCHOOL_MASTER_CODE, 'principal');
+          return;
+        }
+
+        if (isValidSixDigitCode(storedCode) && !isPrincipalEmail(email)) {
+          const gSnap = await getDoc(grantDocRef(storedCode));
+          if (gSnap.exists()) {
+            const g = gSnap.data();
+            if (normalizeEmail(g.email) === email && !g.revoked) {
+              localStorage.setItem('stp_verified_code_' + email, storedCode);
+              if (g.boundUid !== user.uid) {
+                await updateDoc(grantDocRef(storedCode), { boundUid: user.uid, updatedAt: serverTimestamp() });
+              }
+              if (!uSnap.exists()) {
+                await setDoc(userDocRef(user.uid), {
+                  userId: user.uid,
+                  activeMasterId: SCHOOL_MASTER_CODE,
+                  assignedCode: storedCode,
+                  deviceId: state.deviceId,
+                  role: g.role || 'student',
+                  displayName: (g.displayName || user.displayName || email.split('@')[0]).slice(0, 80),
+                  email,
+                  createdAt: serverTimestamp(),
+                  updatedAt: serverTimestamp()
+                });
+              }
+              attachLiveListeners(storedCode, g.role || 'student');
+              return;
+            } else if (g.revoked) {
+              state.assignedCode = storedCode;
+              state.sessionStatus = 'REVOKED';
+              render();
+              return;
+            }
+          }
+        }
+      } catch (err) {
+        console.warn('Initial check note:', err.message);
+      }
+
+      state.sessionStatus = 'NEEDS_VERIFICATION';
+      render();
+    }
+
+    function attachLiveListeners(assignedCode, initialRole) {
+      clearListeners();
+      state.assignedCode = assignedCode;
+      state.activeRole = initialRole;
+      state.sessionStatus = 'ACTIVE';
+      state.syncStatus = 'connecting';
+      const email = normalizeEmail(state.user.email);
+
+      const unsubGrant = onSnapshot(grantDocRef(assignedCode), (gSnap) => {
+        if (!isPrincipalEmail(email)) {
+          if (!gSnap.exists() || gSnap.data().revoked || normalizeEmail(gSnap.data().email) !== email) {
+            state.sessionStatus = 'REVOKED';
+            state.myGrant = gSnap.exists() ? gSnap.data() : null;
+            render();
+            return;
+          }
+        }
+        state.myGrant = gSnap.exists() ? gSnap.data() : null;
+        if (state.myGrant?.role) state.activeRole = state.myGrant.role;
+      });
+      unsubs.push(unsubGrant);
+
+      const unsubClasses = onSnapshot(classesColRef(), (snap) => {
+        state.classes = snap.docs
+          .map(d => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0));
+        if (state.activeClassId && !state.classes.some(c => c.id === state.activeClassId)) {
+          state.activeClassId = state.classes[0]?.id || null;
+        }
+        if (!state.activeClassId && state.classes.length > 0) {
+          state.activeClassId = state.classes[0].id;
+        }
+        state.syncStatus = 'synced';
+        render();
+      }, () => {
+        state.syncStatus = 'error';
+        render();
+      });
+      unsubs.push(unsubClasses);
+
+      const unsubNotices = onSnapshot(noticesColRef(), (snap) => {
+        state.notices = snap.docs
+          .map(d => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => {
+            if (Boolean(b.pinned) !== Boolean(a.pinned)) return b.pinned ? 1 : -1;
+            const at = a.createdAt?.toMillis?.() || 0;
+            const bt = b.createdAt?.toMillis?.() || 0;
+            return bt - at;
+          });
+        render();
+      });
+      unsubs.push(unsubNotices);
+
+      const compQ = (initialRole === 'principal')
+        ? complaintsColRef()
+        : query(complaintsColRef(), where('senderUid', '==', state.user.uid));
+      const unsubComplaints = onSnapshot(compQ, (snap) => {
+        state.complaints = snap.docs
+          .map(d => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0));
+        render();
+      });
+      unsubs.push(unsubComplaints);
+
+      if (initialRole === 'principal' || initialRole === 'teacher') {
+        const grantsQ = initialRole === 'principal'
+          ? query(collection(db, 'accessGrants'), where('schoolCode', '==', SCHOOL_MASTER_CODE))
+          : query(collection(db, 'accessGrants'), where('issuedByEmail', '==', email));
+        const unsubGrants = onSnapshot(grantsQ, (snap) => {
+          state.accessGrants = snap.docs
+            .map(d => d.data())
+            .sort((a, b) => (a.role || '').localeCompare(b.role || '') || Number(!!a.revoked) - Number(!!b.revoked));
+          render();
+        });
+        unsubs.push(unsubGrants);
+
+        const taQ = initialRole === 'principal'
+          ? teacherAttendanceColRef()
+          : query(teacherAttendanceColRef(), where('teacherUid', '==', state.user.uid));
+        const unsubTeacherAtt = onSnapshot(taQ, (snap) => {
+          state.teacherAttendance = snap.docs
+            .map(d => ({ id: d.id, ...d.data() }))
+            .sort((a, b) => {
+              const dateCmp = String(b.isoDate || '').localeCompare(String(a.isoDate || ''));
+              if (dateCmp !== 0) return dateCmp;
+              return (b.updatedAt?.toMillis?.() || 0) - (a.updatedAt?.toMillis?.() || 0);
+            });
+          if (initialRole === 'teacher') {
+            const todayRec = state.teacherAttendance.find(r => r.isoDate === todayIsoDate() && r.teacherUid === state.user.uid);
+            if (todayRec) {
+              state.teacherAttStatus = todayRec.status || 'Present';
+              if (!state.teacherAttNote && todayRec.note) state.teacherAttNote = todayRec.note;
+            }
+          }
+          render();
+        });
+        unsubs.push(unsubTeacherAtt);
+      } else {
+        state.teacherAttendance = [];
+      }
+
+      if (initialRole === 'principal' && ['directory', 'student_detail', 'attendance', 'mark_attendance'].includes(state.activeTab)) {
+        state.activeTab = 'classes';
+      }
+
+      render();
+    }
+
+    onAuthStateChanged(auth, async (user) => {
+      state.authLoading = false;
+      state.user = user;
+      if (!user) {
+        clearListeners();
+        state.sessionStatus = 'SIGNED_OUT';
+        state.classes = [];
+        state.teacherAttendance = [];
+        state.notices = [];
+        state.complaints = [];
+        state.accessGrants = [];
+        render();
+        return;
+      }
+      await bootstrapSessionForUser(user);
+    });
+
+    getRedirectResult(auth).catch(() => {});
+
+    const getActiveClass = () => state.classes.find(c => c.id === state.activeClassId) || null;
+    const getStudents = () => getActiveClass()?.students || [];
+    const getAttendance = () => getActiveClass()?.attendance || {};
+
+    const sortStudents = (list) => [...list].sort((a, b) => {
+      const an = parseInt(a.rollNo, 10), bn = parseInt(b.rollNo, 10);
+      if (!isNaN(an) && !isNaN(bn) && an !== bn) return an - bn;
+      return String(a.rollNo).localeCompare(String(b.rollNo));
+    });
+
+    const getGradeLetter = (p) => {
+      if (p >= 90) return { letter: 'A+', color: 'text-indigo-700 bg-indigo-100 border-indigo-200' };
+      if (p >= 80) return { letter: 'A', color: 'text-emerald-600 bg-emerald-100 border-emerald-200' };
+      if (p >= 70) return { letter: 'B', color: 'text-blue-700 bg-blue-100 border-blue-200' };
+      if (p >= 60) return { letter: 'C', color: 'text-amber-700 bg-amber-100 border-amber-200' };
+      if (p >= 50) return { letter: 'D', color: 'text-orange-700 bg-orange-100 border-orange-200' };
+      return { letter: 'F', color: 'text-rose-700 bg-rose-100 border-rose-200' };
+    };
+
+    const getStudentAverage = (student) => {
+      const marks = student?.marks || [];
+      if (marks.length === 0) return 0;
+      let obt = 0, mx = 0;
+      marks.forEach(m => { obt += parseFloat(m.obtained) || 0; mx += parseFloat(m.max) || 100; });
+      return mx <= 0 ? 0 : Math.round((obt / mx) * 100);
+    };
+
+    const getStudentAttendanceStats = (studentId, attendanceMap = getAttendance()) => {
+      let present = 0, absent = 0, late = 0, total = 0;
+      Object.values(attendanceMap || {}).forEach(dayRec => {
+        if (dayRec && dayRec[studentId]) {
+          total++;
+          if (dayRec[studentId] === 'Present') present++;
+          else if (dayRec[studentId] === 'Absent') absent++;
+          else if (dayRec[studentId] === 'Late') late++;
+        }
+      });
+      return { present, absent, late, total, percentage: total === 0 ? 0 : Math.round((present / total) * 100) };
+    };
+
+    const getClassOverviewStats = (cls) => {
+      const students = cls?.students || [];
+      if (students.length === 0) {
+        return { studentCount: 0, averageExamPercent: 0, averageAttendancePercent: 0, todayMarkedCount: 0 };
+      }
+      const examScores = students.filter(s => (s.marks || []).length > 0).map(s => getStudentAverage(s));
+      const avgExam = examScores.length === 0 ? 0 : Math.round(examScores.reduce((a, b) => a + b, 0) / examScores.length);
+      const attPcts = students.map(s => getStudentAttendanceStats(s.id, cls.attendance || {})).filter(st => st.total > 0).map(st => st.percentage);
+      const avgAtt = attPcts.length === 0 ? 0 : Math.round(attPcts.reduce((a, b) => a + b, 0) / attPcts.length);
+      const todayMarkedCount = Object.keys((cls.attendance || {})[todayIsoDate()] || {}).length;
+      return { studentCount: students.length, averageExamPercent: avgExam, averageAttendancePercent: avgAtt, todayMarkedCount };
+    };
+
+    const getAiAnalysis = (student) => {
+      const att = getStudentAttendanceStats(student.id);
+      const marks = student.marks || [];
+      if (marks.length === 0 && att.total === 0) {
+        return `<p class="text-sm text-gray-500 italic">Not enough data for AI analysis yet. Add marks or attendance!</p>`;
+      }
+      let best = null, worst = null;
+      marks.forEach(m => {
+        const ratio = m.max > 0 ? m.obtained / m.max : 0;
+        if (!best || ratio > (best.obtained / Math.max(1, best.max))) best = m;
+        if (!worst || ratio < (worst.obtained / Math.max(1, worst.max))) worst = m;
+      });
+      const bestPerc = best ? Math.round((best.obtained / Math.max(1, best.max)) * 100) : 0;
+      const worstPerc = worst ? Math.round((worst.obtained / Math.max(1, worst.max)) * 100) : 0;
+      const attText = att.total > 0
+        ? (att.percentage >= 90 ? `<span class="text-emerald-600 font-black">attending very regularly</span>`
+          : att.percentage >= 75 ? `<span class="text-amber-600 font-black">maintaining acceptable attendance</span>`
+          : `<span class="text-rose-600 font-black">missing a lot of classes</span>`)
+        : 'has no attendance records';
+      const acadText = marks.length > 0
+        ? `excelling in <strong>${esc(best.subject)}</strong> (${bestPerc}%) ${worstPerc < 60 ? `but struggling with <strong>${esc(worst.subject)}</strong> (${worstPerc}%).` : 'and maintaining steady scores.'}`
+        : 'hasn’t received any exam scores yet.';
+      return `<p class="text-[13px] text-gray-700 leading-relaxed font-medium">
+        Based on recent data, <strong>${esc(student.name)}</strong> is currently ${attText}. Academically, they are ${acadText}
+        ${att.percentage < 75 && worst && worstPerc < 60 ? 'Poor attendance is likely impacting ' + esc(worst.subject) + '.' : ''}
+      </p>`;
+    };
+
+    window.app = {
+      signInGoogle: async () => {
+        state.authError = null;
+        const provider = new GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: 'select_account' });
+        try {
+          await signInWithPopup(auth, provider);
+        } catch (err) {
+          if (err.code === 'auth/popup-blocked') {
+            await signInWithRedirect(auth, provider);
+          } else {
+            state.authError = err.message || 'Google Sign-In failed.';
+            render();
+          }
+        }
+      },
+
+      signOutUser: async () => {
+        clearListeners();
+        await signOut(auth);
+      },
+
+      selectRole: (role) => {
+        if (role === 'principal' && !isPrincipalEmail(state.user?.email)) {
+          state.authError = `Only ${HARDCODED_PRINCIPAL_EMAIL} can enter Principal End.`;
+          render();
+          return;
+        }
+        state.selectedRole = role;
+        state.authError = null;
+        render();
+      },
+
+      handleVerifyCode: async (e) => {
+        e.preventDefault();
+        state.authError = null;
+        const email = normalizeEmail(state.user?.email);
+        const code = (document.getElementById('verifyCodeInput')?.value || '').trim();
+        if (!isValidSixDigitCode(code)) {
+          state.authError = 'Enter a valid 6-digit numeric Master ID.';
+          render();
+          return;
+        }
+
+        try {
+          if (state.selectedRole === 'principal') {
+            if (!isPrincipalEmail(email)) {
+              throw new Error(`Principal End is locked to ${HARDCODED_PRINCIPAL_EMAIL}.`);
+            }
+            if (code !== SCHOOL_MASTER_CODE) {
+              throw new Error(`Incorrect Principal Code. Expected ${SCHOOL_MASTER_CODE}.`);
+            }
+            await bootstrapPrincipalDocuments();
+            localStorage.setItem('stp_verified_code_' + email, SCHOOL_MASTER_CODE);
+            attachLiveListeners(SCHOOL_MASTER_CODE, 'principal');
+            return;
+          }
+
+          const gSnap = await getDoc(grantDocRef(code));
+          if (!gSnap.exists()) {
+            throw new Error(`ID ${code} was not found for ${email}. Ask your ${state.selectedRole === 'teacher' ? 'Principal' : 'Teacher'} to issue it.`);
+          }
+          const g = gSnap.data();
+          if (normalizeEmail(g.email) !== email) {
+            throw new Error(`ID ${code} belongs to another Gmail address.`);
+          }
+          if (g.role !== state.selectedRole) {
+            throw new Error(`ID ${code} is for ${g.role} End, not ${state.selectedRole} End.`);
+          }
+          if (g.revoked) {
+            throw new Error(`Access Denied: ID ${code} was revoked by the Principal.`);
+          }
+
+          if (g.boundUid !== state.user.uid) {
+            await updateDoc(grantDocRef(code), { boundUid: state.user.uid, updatedAt: serverTimestamp() });
+          }
+
+          const userRef = userDocRef(state.user.uid);
+          const uSnap = await getDoc(userRef);
+          const userPayload = {
+            userId: state.user.uid,
+            activeMasterId: g.schoolCode || SCHOOL_MASTER_CODE,
+            assignedCode: code,
+            deviceId: state.deviceId,
+            role: g.role,
+            displayName: (g.displayName || state.user.displayName || email.split('@')[0]).slice(0, 80),
+            email,
+            updatedAt: serverTimestamp()
+          };
+          if (!uSnap.exists()) await setDoc(userRef, { ...userPayload, createdAt: serverTimestamp() });
+          else await updateDoc(userRef, userPayload);
+
+          localStorage.setItem('stp_verified_code_' + email, code);
+          attachLiveListeners(code, g.role);
+        } catch (err) {
+          state.authError = err.message || 'Verification failed.';
+          render();
+        }
+      },
+
+      changeTab: (tab) => {
+        if (state.activeRole === 'principal' && ['directory', 'student_detail', 'attendance', 'mark_attendance'].includes(tab)) {
+          state.activeTab = 'classes';
+        } else if ((tab === 'directory' || tab === 'attendance') && !state.activeClassId) {
+          state.activeTab = 'classes';
+        } else {
+          state.activeTab = tab;
+        }
+        state.modalState = null;
+        render();
+      },
+
+      openModal: (name, targetId = null) => { state.modalState = name; state.targetId = targetId; renderModals(); },
+      closeModal: () => { state.modalState = null; state.targetId = null; renderModals(); },
+
+      switchClass: (id) => {
+        if (state.activeRole === 'principal') {
+          state.expandedOverviewClassId = state.expandedOverviewClassId === id ? null : id;
+          render();
+          return;
+        }
+        state.activeClassId = id;
+        localStorage.setItem('stp_web_active_class', id);
+        state.activeTab = 'directory';
+        render();
+      },
+
+      toggleExpandOverviewClass: (id) => {
+        state.expandedOverviewClassId = state.expandedOverviewClassId === id ? null : id;
+        render();
+      },
+
+      selectTeacherAttStatus: (status) => {
+        const noteEl = document.getElementById('teacherAttNoteInput');
+        if (noteEl) state.teacherAttNote = noteEl.value;
+        state.teacherAttStatus = status;
+        render();
+      },
+
+      submitTeacherAttendance: async (e) => {
+        e.preventDefault();
+        if (state.activeRole !== 'teacher' || !state.user) return;
+        const noteEl = document.getElementById('teacherAttNoteInput');
+        const note = (noteEl ? noteEl.value : state.teacherAttNote || '').trim().slice(0, 240);
+        const today = todayIsoDate();
+        const recordId = `${today}_${state.user.uid}`;
+        const teacherEmail = normalizeEmail(state.user.email);
+        const teacherName = (state.myGrant?.displayName || state.user.displayName || teacherEmail.split('@')[0] || 'Teacher').slice(0, 80);
+        await setDoc(doc(teacherAttendanceColRef(), recordId), {
+          id: recordId,
+          schoolCode: SCHOOL_MASTER_CODE,
+          teacherUid: state.user.uid,
+          teacherName,
+          teacherEmail,
+          teacherCode: state.assignedCode,
+          isoDate: today,
+          status: state.teacherAttStatus || 'Present',
+          note,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp()
+        }, { merge: true });
+        state.teacherAttNote = note;
+        showToast(`Teacher attendance (${state.teacherAttStatus}) sent to Principal`);
+      },
+
+      handleCreateClass: async (e) => {
+        e.preventDefault();
+        if (state.activeRole !== 'teacher') { showToast('Only Class Teachers can create classes'); return; }
+        const name = (document.getElementById('newClassNameInput').value || '').trim().slice(0, 100) || 'New Class 📚';
+        const ownerId = await fetchOwnerId();
+        const classId = generateClassId();
+        const teacherEmail = normalizeEmail(state.user?.email);
+        const teacherName = (state.myGrant?.displayName || state.user?.displayName || teacherEmail.split('@')[0] || 'Teacher').slice(0, 80);
+        await setDoc(doc(classesColRef(), classId), {
+          masterId: SCHOOL_MASTER_CODE,
+          ownerId,
+          teacherUid: state.user.uid,
+          teacherName,
+          teacherEmail,
+          name,
+          sortOrder: Math.floor(Date.now()),
+          students: [],
+          attendance: {},
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp()
+        });
+        state.activeClassId = classId;
+        state.modalState = null;
+        state.activeTab = 'directory';
+        showToast('Class created & synced to Android');
+      },
+
+      handleRenameClass: async (e) => {
+        e.preventDefault();
+        if (state.activeRole !== 'teacher') return;
+        const name = (document.getElementById('renameClassNameInput').value || '').trim().slice(0, 100);
+        if (!name || !state.targetId) return;
+        await updateDoc(doc(classesColRef(), state.targetId), { name, updatedAt: serverTimestamp() });
+        state.modalState = null;
+        showToast('Class renamed');
+      },
+
+      confirmDeleteClass: async () => {
+        if (state.activeRole !== 'teacher' || !state.targetId) return;
+        await deleteDoc(doc(classesColRef(), state.targetId));
+        state.modalState = null;
+        state.activeClassId = null;
+        showToast('Class removed');
+      },
+
+      toggleAddStudent: () => { state.isAddingStudent = !state.isAddingStudent; state.studentPreviewCode = ''; render(); },
+      updateStudentEmailPreview: async (val) => {
+        const clean = normalizeEmail(val);
+        state.studentPreviewCode = (clean.includes('@') && clean.includes('.')) ? await deterministicSixDigitCode(clean) : '';
+        const badge = document.getElementById('studentCodePreview');
+        if (badge) badge.textContent = state.studentPreviewCode ? `1:1 Student ID: ${state.studentPreviewCode}` : '';
+      },
+
+      handleAddStudent: async (e) => {
+        e.preventDefault();
+        const cls = getActiveClass();
+        if (!cls) return;
+        const rollNo = document.getElementById('newStudentRoll').value.trim().slice(0, 20);
+        const name = document.getElementById('newStudentName').value.trim().slice(0, 80);
+        const email = normalizeEmail(document.getElementById('newStudentEmail').value);
+        if (!rollNo || !name || !email.includes('@')) return;
+        if (isPrincipalEmail(email)) { showToast('Cannot add Principal Gmail as student'); return; }
+
+        const studentCode = await deterministicSixDigitCode(email);
+        const existingList = cls.students || [];
+        const existingIdx = existingList.findIndex(s => s.studentCode === studentCode || normalizeEmail(s.email) === email);
+        let updatedStudents;
+        if (existingIdx >= 0) {
+          updatedStudents = existingList.map((s, i) => i === existingIdx ? { ...s, rollNo, name, email, studentCode } : s);
+        } else {
+          updatedStudents = [...existingList, { id: String(Date.now()), rollNo, name, email, studentCode, marks: [] }];
+        }
+        await updateDoc(doc(classesColRef(), cls.id), {
+          students: sortStudents(updatedStudents),
+          updatedAt: serverTimestamp()
+        });
+
+        const gSnap = await getDoc(grantDocRef(studentCode));
+        const myEmail = normalizeEmail(state.user.email);
+        if (!gSnap.exists()) {
+          await setDoc(grantDocRef(studentCode), {
+            code: studentCode,
+            schoolCode: SCHOOL_MASTER_CODE,
+            email,
+            displayName: name,
+            role: 'student',
+            rollNo,
+            classId: cls.id,
+            className: (cls.name || '').slice(0, 100),
+            issuedByUid: state.user.uid,
+            issuedByEmail: myEmail,
+            boundUid: '',
+            revoked: false,
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp()
+          });
+        } else {
+          await updateDoc(grantDocRef(studentCode), {
+            displayName: name,
+            rollNo,
+            classId: cls.id,
+            className: (cls.name || '').slice(0, 100),
+            updatedAt: serverTimestamp()
+          });
+        }
+
+        state.isAddingStudent = false;
+        showToast(`Student added · 6-digit ID: ${studentCode}`);
+      },
+
+      selectStudent: (id) => { state.selectedStudentId = id; state.activeTab = 'student_detail'; render(); },
+
+      confirmDeleteStudent: async () => {
+        const cls = getActiveClass();
+        if (!cls || !state.targetId) return;
+        const updated = (cls.students || []).filter(s => s.id !== state.targetId);
+        await updateDoc(doc(classesColRef(), cls.id), { students: updated, updatedAt: serverTimestamp() });
+        state.modalState = null;
+        state.activeTab = 'directory';
+        showToast('Student removed');
+      },
+
+      handleAddMark: async (e, studentId) => {
+        e.preventDefault();
+        const cls = getActiveClass();
+        if (!cls) return;
+        const subject = document.getElementById('markSubject').value.trim();
+        const obtained = parseFloat(document.getElementById('markObtained').value);
+        const max = parseFloat(document.getElementById('markMax').value);
+        if (!subject || isNaN(obtained) || isNaN(max) || max <= 0) return;
+
+        const updatedStudents = (cls.students || []).map(s => {
+          if (s.id !== studentId) return s;
+          return { ...s, marks: [{ id: Date.now(), subject, obtained, max }, ...(s.marks || [])] };
+        });
+        await updateDoc(doc(classesColRef(), cls.id), { students: updatedStudents, updatedAt: serverTimestamp() });
+        showToast('Exam mark saved');
+      },
+
+      handleDeleteMark: async (studentId, markId) => {
+        const cls = getActiveClass();
+        if (!cls) return;
+        const updatedStudents = (cls.students || []).map(s => {
+          if (s.id !== studentId) return s;
+          return { ...s, marks: (s.marks || []).filter(m => m.id !== markId) };
+        });
+        await updateDoc(doc(classesColRef(), cls.id), { students: updatedStudents, updatedAt: serverTimestamp() });
+      },
+
+      shareStudentReport: async (studentId) => {
+        const student = getStudents().find(s => s.id === studentId);
+        const cls = getActiveClass();
+        if (!student || !cls) return;
+        const att = getStudentAttendanceStats(student.id);
+        const avg = getStudentAverage(student);
+        const text = `Smart Teacher Portal Report\nClass: ${cls.name}\nStudent: ${student.name} (Roll ${student.rollNo})\nAttendance: ${att.percentage}% (${att.present}P/${att.absent}A/${att.late}L)\nExam Average: ${avg}% (${getGradeLetter(avg).letter})`;
+        if (navigator.share) {
+          await navigator.share({ title: `${student.name} Report`, text }).catch(() => {});
+        } else {
+          await navigator.clipboard.writeText(text);
+          showToast('Report copied to clipboard');
+        }
+      },
+
+      changeMonth: (offset) => {
+        let m = state.currentMonth + offset;
+        let y = state.currentYear;
+        if (m < 0) { m = 11; y--; } else if (m > 11) { m = 0; y++; }
+        state.currentMonth = m;
+        state.currentYear = y;
+        render();
+      },
+
+      selectDate: (dateStr) => { state.selectedDate = dateStr; state.activeTab = 'mark_attendance'; render(); },
+
+      markAttendance: async (dateStr, studentId, status) => {
+        const cls = getActiveClass();
+        if (!cls) return;
+        const att = { ...(cls.attendance || {}) };
+        att[dateStr] = { ...(att[dateStr] || {}), [studentId]: status };
+        await updateDoc(doc(classesColRef(), cls.id), { attendance: att, updatedAt: serverTimestamp() });
+      },
+
+      markAllAttendance: async (status) => {
+        const cls = getActiveClass();
+        if (!cls || (cls.students || []).length === 0) return;
+        const att = { ...(cls.attendance || {}) };
+        const day = { ...(att[state.selectedDate] || {}) };
+        cls.students.forEach(s => { day[s.id] = status; });
+        att[state.selectedDate] = day;
+        await updateDoc(doc(classesColRef(), cls.id), { attendance: att, updatedAt: serverTimestamp() });
+      },
+
+      toggleAddNotice: () => { state.isAddingNotice = !state.isAddingNotice; render(); },
+      handleCreateNotice: async (e) => {
+        e.preventDefault();
+        const title = document.getElementById('noticeTitle').value.trim().slice(0, 140);
+        const body = document.getElementById('noticeBody').value.trim().slice(0, 2000);
+        const category = document.getElementById('noticeCategory').value;
+        const pinned = document.getElementById('noticePinned').checked;
+        if (!title || !body) return;
+        const ownerId = await fetchOwnerId();
+        const nid = generateNoticeId();
+        await setDoc(doc(noticesColRef(), nid), {
+          masterId: SCHOOL_MASTER_CODE,
+          ownerId,
+          authorUid: state.user.uid,
+          authorName: (state.myGrant?.displayName || state.user.displayName || 'Staff').slice(0, 80),
+          authorRole: state.activeRole === 'principal' ? 'principal' : 'teacher',
+          title,
+          body,
+          category,
+          pinned,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp()
+        });
+        state.isAddingNotice = false;
+        showToast('Notice published to all 3 ends');
+      },
+      toggleNoticePin: async (id, pinned) => {
+        await updateDoc(doc(noticesColRef(), id), { pinned: !pinned, updatedAt: serverTimestamp() });
+      },
+      deleteNotice: async (id) => {
+        await deleteDoc(doc(noticesColRef(), id));
+      },
+
+      toggleAddComplaint: () => { state.isAddingComplaint = !state.isAddingComplaint; render(); },
+      handleSubmitComplaint: async (e) => {
+        e.preventDefault();
+        const subject = document.getElementById('compSubject').value.trim().slice(0, 140);
+        const description = document.getElementById('compDesc').value.trim().slice(0, 2000);
+        const category = document.getElementById('compCategory').value;
+        const urgency = parseInt(document.getElementById('compUrgency').value, 10) || 3;
+        const anonymous = document.getElementById('compAnon').checked;
+        if (!subject || !description) return;
+        const ownerId = await fetchOwnerId();
+        const cid = generateComplaintId();
+        const senderName = anonymous
+          ? `Anonymous ${state.activeRole === 'teacher' ? 'Teacher' : 'Student'}`
+          : (state.myGrant?.displayName || state.user.displayName || 'Member').slice(0, 80);
+        await setDoc(doc(complaintsColRef(), cid), {
+          masterId: SCHOOL_MASTER_CODE,
+          ownerId,
+          senderUid: state.user.uid,
+          senderName,
+          senderRole: state.activeRole,
+          category,
+          subject,
+          description,
+          urgency: Math.min(5, Math.max(1, urgency)),
+          anonymous,
+          status: 'Pending',
+          principalReply: '',
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp()
+        });
+        state.isAddingComplaint = false;
+        showToast('Sent directly to Principal Inbox');
+      },
+      handleReplyComplaint: async (e, id) => {
+        e.preventDefault();
+        const status = document.getElementById('compStatus_' + id).value;
+        const reply = document.getElementById('compReply_' + id).value.trim().slice(0, 2000);
+        await updateDoc(doc(complaintsColRef(), id), {
+          status,
+          principalReply: reply,
+          repliedAt: serverTimestamp(),
+          updatedAt: serverTimestamp()
+        });
+        showToast('Complaint response synced');
+      },
+      deleteComplaint: async (id) => {
+        await deleteDoc(doc(complaintsColRef(), id));
+      },
+
+      toggleAddTeacher: () => { state.isAddingTeacher = !state.isAddingTeacher; state.teacherPreviewCode = ''; render(); },
+      updateTeacherEmailPreview: async (val) => {
+        const clean = normalizeEmail(val);
+        state.teacherPreviewCode = (clean.includes('@') && clean.includes('.')) ? await deterministicSixDigitCode(clean) : '';
+        const badge = document.getElementById('teacherCodePreview');
+        if (badge) badge.textContent = state.teacherPreviewCode ? `1:1 Teacher ID: ${state.teacherPreviewCode}` : '';
+      },
+      handleAddTeacher: async (e) => {
+        e.preventDefault();
+        const name = document.getElementById('teacherNameInput').value.trim().slice(0, 80);
+        const gmail = normalizeEmail(document.getElementById('teacherGmailInput').value);
+        if (!name || !gmail.includes('@')) return;
+        if (isPrincipalEmail(gmail)) { showToast('Principal already owns Master Code ' + SCHOOL_MASTER_CODE); return; }
+        const code = await deterministicSixDigitCode(gmail);
+        const ref = grantDocRef(code);
+        const snap = await getDoc(ref);
+        const myEmail = normalizeEmail(state.user.email);
+        if (!snap.exists()) {
+          await setDoc(ref, {
+            code,
+            schoolCode: SCHOOL_MASTER_CODE,
+            email: gmail,
+            displayName: name,
+            role: 'teacher',
+            rollNo: '',
+            classId: '',
+            className: '',
+            issuedByUid: state.user.uid,
+            issuedByEmail: myEmail,
+            boundUid: '',
+            revoked: false,
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp()
+          });
+        } else {
+          await updateDoc(ref, { displayName: name, revoked: false, updatedAt: serverTimestamp() });
+        }
+        state.isAddingTeacher = false;
+        showToast(`Issued Teacher ID ${code} for ${gmail}`);
+      },
+      toggleRevokeGrant: async (code, currentlyRevoked) => {
+        if (code === SCHOOL_MASTER_CODE) return;
+        await updateDoc(grantDocRef(code), { revoked: !currentlyRevoked, updatedAt: serverTimestamp() });
+        showToast(!currentlyRevoked ? `ID ${code} revoked` : `ID ${code} reinstated`);
+      },
+      copyIdInvite: async (grantCode, gmail, role) => {
+        const msg = `Smart Teacher Portal ${role.toUpperCase()} Access\nGmail: ${gmail}\n6-Digit ID: ${grantCode}`;
+        if (navigator.share) {
+          await navigator.share({ title: 'Portal Access ID', text: msg }).catch(() => {});
+        } else {
+          await navigator.clipboard.writeText(msg);
+          showToast('ID invite copied');
+        }
+      }
+    };
+
+    const renderSignedOutView = () => `
+      <div class="min-h-[82vh] flex flex-col justify-center px-6 py-8">
+        <div class="glass-panel rounded-[2rem] p-7 text-center shadow-2xl">
+          <div class="w-16 h-16 rounded-full bg-indigo-100 flex items-center justify-center mx-auto mb-4">
+            <i data-lucide="shield-check" class="w-8 h-8 text-indigo-600"></i>
+          </div>
+          <h1 class="text-2xl font-black text-gray-900 tracking-tight">Smart Teacher Portal</h1>
+          <p class="text-xs font-bold text-gray-500 mt-1">Linked Live with Android App · Cloud Firestore</p>
+
+          <div class="glass-input rounded-2xl p-4 my-5 text-left text-xs text-gray-700 space-y-1.5 font-semibold">
+            <p class="font-black text-indigo-700 uppercase tracking-wider text-[10px]">Hardcoded 3-End Access Rules</p>
+            <p>• Gmail-only authentication (no offline or guest login)</p>
+            <p>• 1 Gmail = 1 deterministic 6-digit Master ID</p>
+            <p>• Principal adds Teachers; Teachers add Students</p>
+          </div>
+
+          ${state.authError ? `<div class="bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold p-3 rounded-2xl mb-4">${esc(state.authError)}</div>` : ''}
+
+          <button onclick="app.signInGoogle()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-black py-4 rounded-2xl shadow-lg shadow-indigo-500/30 active:scale-95 transition-all flex items-center justify-center gap-2">
+            <i data-lucide="log-in" class="w-5 h-5"></i>
+            Continue with Gmail
+          </button>
+        </div>
+      </div>`;
+
+    const renderVerificationView = () => {
+      const email = normalizeEmail(state.user?.email);
+      const principalAllowed = isPrincipalEmail(email);
+      const roles = [
+        { id: 'principal', label: 'Principal', emoji: '🏛️', disabled: !principalAllowed },
+        { id: 'teacher', label: 'Teacher', emoji: '👩‍🏫', disabled: false },
+        { id: 'student', label: 'Student', emoji: '🎓', disabled: false }
+      ];
+      return `
+        <div class="min-h-[82vh] flex flex-col justify-center px-5 py-6">
+          <div class="glass-panel rounded-[2rem] p-6 shadow-2xl">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <p class="text-[10px] font-black uppercase tracking-widest text-indigo-600">Step 2 · Dual Verification</p>
+                <h2 class="text-xl font-black text-gray-900">Enter Your 6-Digit ID</h2>
+              </div>
+              <button onclick="app.signOutUser()" class="text-xs font-black text-rose-600 glass-input px-3 py-1.5 rounded-xl">Sign Out</button>
+            </div>
+
+            <div class="glass-input rounded-2xl px-4 py-3 mb-4">
+              <p class="text-[10px] font-black uppercase text-gray-500">Signed-in Gmail</p>
+              <p class="text-sm font-black text-gray-900 truncate">${esc(email)}</p>
+              ${principalAllowed ? `<p class="text-[11px] font-black text-indigo-600 mt-1">Principal Master Code: ${SCHOOL_MASTER_CODE}</p>` : ''}
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 mb-4">
+              ${roles.map(r => `
+                <button type="button" onclick="app.selectRole('${r.id}')"
+                  class="py-2.5 px-2 rounded-2xl text-xs font-black border transition-all ${state.selectedRole === r.id ? 'bg-indigo-600 text-white border-indigo-500 shadow-md' : 'glass-input text-gray-700'} ${r.disabled ? 'opacity-45' : ''}">
+                  <div>${r.emoji}</div>
+                  <div class="mt-0.5">${r.label}</div>
+                </button>`).join('')}
+            </div>
+
+            ${state.authError ? `<div class="bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold p-3 rounded-2xl mb-4">${esc(state.authError)}</div>` : ''}
+
+            <form onsubmit="app.handleVerifyCode(event)" class="space-y-3">
+              <input id="verifyCodeInput" type="text" inputmode="numeric" maxlength="6" placeholder="000000"
+                class="w-full glass-input rounded-2xl px-4 py-4 text-center text-2xl font-black tracking-[0.35em] font-mono" required />
+              <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-black py-4 rounded-2xl shadow-lg active:scale-95 transition-all">
+                Verify Gmail + 6-Digit ID
+              </button>
+            </form>
+          </div>
+        </div>`;
+    };
+
+    const renderRevokedView = () => `
+      <div class="min-h-[82vh] flex flex-col justify-center px-6">
+        <div class="glass-panel rounded-[2rem] p-7 text-center shadow-2xl border border-rose-300">
+          <div class="w-16 h-16 rounded-full bg-rose-100 flex items-center justify-center mx-auto mb-4">
+            <i data-lucide="shield-alert" class="w-8 h-8 text-rose-600"></i>
+          </div>
+          <h2 class="text-2xl font-black text-rose-600">Access Revoked</h2>
+          <p class="text-sm font-bold text-gray-700 mt-2">ID <span class="font-mono">${esc(state.assignedCode)}</span> for ${esc(state.user?.email)} has been revoked by the Principal.</p>
+          <button onclick="app.signOutUser()" class="mt-6 w-full bg-rose-600 text-white font-black py-3.5 rounded-2xl">Sign Out</button>
+        </div>
+      </div>`;
+
+    const renderTeacherSelfAttendanceCard = () => {
+      if (state.activeRole !== 'teacher') return '';
+      const today = todayIsoDate();
+      const todayRec = state.teacherAttendance.find(r => r.isoDate === today && r.teacherUid === state.user?.uid);
+      const statuses = [
+        { val: 'Present', cls: 'bg-emerald-600 text-white' },
+        { val: 'Late', cls: 'bg-amber-500 text-white' },
+        { val: 'Absent', cls: 'bg-rose-600 text-white' },
+        { val: 'On Leave', cls: 'bg-indigo-600 text-white' }
+      ];
+      const badgeCls = todayRec?.status === 'Present' ? 'bg-emerald-100 text-emerald-700'
+        : todayRec?.status === 'Late' ? 'bg-amber-100 text-amber-800'
+        : todayRec?.status === 'Absent' ? 'bg-rose-100 text-rose-700'
+        : 'bg-indigo-100 text-indigo-700';
+
+      return `
+        <form onsubmit="app.submitTeacherAttendance(event)" class="glass-panel rounded-[2rem] p-4 mb-5 space-y-3 border border-indigo-200/70">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <p class="text-[10px] font-black uppercase tracking-widest text-indigo-600">My Attendance → Principal</p>
+              <p class="text-xs font-bold text-gray-600">${esc(today)}</p>
+            </div>
+            ${todayRec
+              ? `<span class="text-[10px] font-black px-2.5 py-1 rounded-xl ${badgeCls}">Sent: ${esc(todayRec.status)}</span>`
+              : `<span class="text-[10px] font-black px-2.5 py-1 rounded-xl bg-gray-100 text-gray-600">Not Sent</span>`}
+          </div>
+          <div class="grid grid-cols-4 gap-1.5">
+            ${statuses.map(s => `
+              <button type="button" onclick="app.selectTeacherAttStatus('${s.val}')"
+                class="py-2 px-1 rounded-xl text-[11px] font-black transition-all ${state.teacherAttStatus === s.val ? s.cls + ' shadow-md' : 'glass-input text-gray-600'}">
+                ${s.val}
+              </button>`).join('')}
+          </div>
+          <input id="teacherAttNoteInput" type="text" value="${esc(state.teacherAttNote || '')}"
+            oninput="state.teacherAttNote=this.value"
+            placeholder="Optional note for Principal (e.g. substitute period)"
+            class="w-full glass-input rounded-2xl px-3.5 py-2.5 text-xs font-bold" />
+          <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-3 rounded-2xl font-black text-xs shadow-md active:scale-95 transition-all">
+            ${todayRec ? 'Update Attendance for Principal' : 'Submit Attendance to Principal'}
+          </button>
+        </form>`;
+    };
+
+    const renderPrincipalOverview = () => {
+      const today = todayIsoDate();
+      const teachers = state.accessGrants.filter(g => g.role === 'teacher' && !g.revoked);
+      const totalStudents = state.classes.reduce((sum, c) => sum + (c.students?.length || 0), 0);
+      const openComplaints = state.complaints.filter(c => c.status !== 'Resolved').length;
+      const todayTeacherAtt = state.teacherAttendance.filter(r => r.isoDate === today);
+      const presentCount = todayTeacherAtt.filter(r => r.status === 'Present').length;
+      const lateCount = todayTeacherAtt.filter(r => r.status === 'Late').length;
+      const absentOrLeave = todayTeacherAtt.filter(r => r.status === 'Absent' || r.status === 'On Leave').length;
+
+      return `
+        <div class="pb-32 px-5 pt-3 space-y-5">
+          <div class="text-center">
+            <div class="w-16 h-16 glass-panel rounded-full flex items-center justify-center mx-auto mb-3">
+              <i data-lucide="landmark" class="w-8 h-8 text-indigo-600"></i>
+            </div>
+            <h1 class="text-3xl font-black text-gray-900 tracking-tight">Principal Overview</h1>
+            <p class="text-xs font-bold text-gray-500 mt-1">All Class Teachers, Classes & Teacher Attendance</p>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div class="glass-panel rounded-3xl p-4 text-center">
+              <p class="text-2xl font-black text-indigo-600">${teachers.length}</p>
+              <p class="text-[10px] font-black uppercase text-gray-500">Active Teachers</p>
+            </div>
+            <div class="glass-panel rounded-3xl p-4 text-center">
+              <p class="text-2xl font-black text-blue-600">${state.classes.length}</p>
+              <p class="text-[10px] font-black uppercase text-gray-500">Total Classes</p>
+            </div>
+            <div class="glass-panel rounded-3xl p-4 text-center">
+              <p class="text-2xl font-black text-emerald-600">${totalStudents}</p>
+              <p class="text-[10px] font-black uppercase text-gray-500">Enrolled Students</p>
+            </div>
+            <div class="glass-panel rounded-3xl p-4 text-center">
+              <p class="text-2xl font-black text-amber-600">${openComplaints}</p>
+              <p class="text-[10px] font-black uppercase text-gray-500">Open Inbox</p>
+            </div>
+          </div>
+
+          <div class="glass-panel rounded-[2rem] p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <p class="text-[10px] font-black uppercase tracking-widest text-indigo-600">Teacher Attendance Today</p>
+                <p class="text-xs font-bold text-gray-500">${esc(today)} · ${todayTeacherAtt.length} submitted</p>
+              </div>
+              <div class="flex gap-1.5 text-[10px] font-black">
+                <span class="bg-emerald-100 text-emerald-700 px-2 py-1 rounded-lg">${presentCount} P</span>
+                <span class="bg-amber-100 text-amber-800 px-2 py-1 rounded-lg">${lateCount} L</span>
+                <span class="bg-rose-100 text-rose-700 px-2 py-1 rounded-lg">${absentOrLeave} A/OL</span>
+              </div>
+            </div>
+            ${state.teacherAttendance.length === 0
+              ? `<p class="text-xs font-bold text-gray-500 glass-input rounded-2xl p-4 text-center">No teacher attendance logs submitted yet.</p>`
+              : `<div class="space-y-2">
+                  ${state.teacherAttendance.slice(0, 12).map(rec => {
+                    const pillCls = rec.status === 'Present' ? 'bg-emerald-100 text-emerald-700'
+                      : rec.status === 'Late' ? 'bg-amber-100 text-amber-800'
+                      : rec.status === 'Absent' ? 'bg-rose-100 text-rose-700'
+                      : 'bg-indigo-100 text-indigo-700';
+                    return `
+                      <div class="glass-input rounded-2xl p-3 flex items-start justify-between gap-2">
+                        <div class="min-w-0">
+                          <p class="text-sm font-black text-gray-900 truncate">${esc(rec.teacherName || rec.teacherEmail)}</p>
+                          <p class="text-[11px] font-bold text-gray-500 truncate">${esc(rec.isoDate)} · ${esc(rec.teacherEmail)}${rec.teacherCode ? ' · ID ' + esc(rec.teacherCode) : ''}</p>
+                          ${rec.note ? `<p class="text-xs font-medium text-gray-700 mt-1">${esc(rec.note)}</p>` : ''}
+                        </div>
+                        <span class="text-[10px] font-black px-2.5 py-1 rounded-xl shrink-0 ${pillCls}">${esc(rec.status)}</span>
+                      </div>`;
+                  }).join('')}
+                </div>`}
+          </div>
+
+          <div>
+            <h3 class="text-xs font-black uppercase tracking-widest text-gray-500 mb-3">All Class Teachers & Classes (Read-Only)</h3>
+            ${state.classes.length === 0
+              ? `<div class="glass-panel rounded-3xl p-6 text-center text-xs font-bold text-gray-500">No classes created by Teachers yet.</div>`
+              : `<div class="space-y-3">
+                  ${state.classes.map(cls => {
+                    const stats = getClassOverviewStats(cls);
+                    const expanded = state.expandedOverviewClassId === cls.id;
+                    const teacherLabel = cls.teacherName || teachers.find(t => t.boundUid === cls.teacherUid || normalizeEmail(t.email) === normalizeEmail(cls.teacherEmail))?.displayName || 'Class Teacher';
+                    return `
+                      <div class="glass-panel rounded-3xl p-4 space-y-3">
+                        <div onclick="app.toggleExpandOverviewClass('${esc(cls.id)}')" class="flex items-center justify-between gap-2 cursor-pointer">
+                          <div class="min-w-0">
+                            <h4 class="text-base font-black text-gray-900 truncate">${esc(cls.name)}</h4>
+                            <p class="text-[11px] font-bold text-indigo-700 truncate">Teacher: ${esc(teacherLabel)}${cls.teacherEmail ? ' (' + esc(cls.teacherEmail) + ')' : ''}</p>
+                          </div>
+                          <i data-lucide="${expanded ? 'chevron-up' : 'chevron-down'}" class="w-5 h-5 text-gray-500 shrink-0"></i>
+                        </div>
+                        <div class="grid grid-cols-4 gap-2 text-center">
+                          <div class="glass-input rounded-2xl p-2"><p class="text-sm font-black text-gray-900">${stats.studentCount}</p><p class="text-[9px] font-black uppercase text-gray-500">Students</p></div>
+                          <div class="glass-input rounded-2xl p-2"><p class="text-sm font-black text-indigo-600">${stats.averageExamPercent}%</p><p class="text-[9px] font-black uppercase text-gray-500">Avg Exam</p></div>
+                          <div class="glass-input rounded-2xl p-2"><p class="text-sm font-black text-emerald-600">${stats.averageAttendancePercent}%</p><p class="text-[9px] font-black uppercase text-gray-500">Avg Att</p></div>
+                          <div class="glass-input rounded-2xl p-2"><p class="text-sm font-black text-blue-600">${stats.todayMarkedCount}</p><p class="text-[9px] font-black uppercase text-gray-500">Today</p></div>
+                        </div>
+                        ${expanded ? `
+                          <div class="glass-input rounded-2xl p-3 space-y-2">
+                            <p class="text-[10px] font-black uppercase tracking-wider text-gray-500">Student Roster (${(cls.students || []).length})</p>
+                            ${(cls.students || []).length === 0
+                              ? `<p class="text-xs font-bold text-gray-500">No students enrolled in this class.</p>`
+                              : sortStudents(cls.students).map(st => {
+                                  const stAvg = getStudentAverage(st);
+                                  const stAtt = getStudentAttendanceStats(st.id, cls.attendance || {});
+                                  return `
+                                    <div class="flex items-center justify-between text-xs py-1.5 border-b border-white/40 last:border-b-0">
+                                      <div class="min-w-0 pr-2">
+                                        <span class="font-black text-indigo-700 mr-1.5">#${esc(st.rollNo)}</span>
+                                        <span class="font-bold text-gray-900">${esc(st.name)}</span>
+                                      </div>
+                                      <span class="font-black text-gray-600 shrink-0">${stAtt.percentage}% Att · ${stAvg}% Avg</span>
+                                    </div>`;
+                                }).join('')}
+                          </div>` : ''}
+                      </div>`;
+                  }).join('')}
+                </div>`}
+          </div>
+        </div>`;
+    };
+
+    const renderClassesDashboard = () => {
+      if (state.activeRole === 'principal') return renderPrincipalOverview();
+      const canEdit = state.activeRole === 'teacher';
+      return `
+        <div class="pb-32 px-5 pt-3">
+          <div class="text-center mb-5">
+            <div class="w-16 h-16 glass-panel rounded-full flex items-center justify-center mx-auto mb-3">
+              <i data-lucide="graduation-cap" class="w-8 h-8 text-indigo-600"></i>
+            </div>
+            <h1 class="text-3xl font-black text-gray-900 tracking-tight">My Classes</h1>
+            <p class="text-xs font-bold text-gray-500 mt-1">${state.activeRole.toUpperCase()} END · ${esc(state.user?.email)}</p>
+          </div>
+
+          ${renderTeacherSelfAttendanceCard()}
+
+          <div class="grid grid-cols-1 gap-3.5">
+            ${state.classes.length === 0 ? `<div class="glass-panel rounded-3xl p-6 text-center text-xs font-bold text-gray-500">No classes yet. ${canEdit ? 'Tap New Class below to start.' : 'Ask your Class Teacher to create a class.'}</div>` :
+              state.classes.map(cls => {
+                const isActive = cls.id === state.activeClassId;
+                const count = cls.students?.length || 0;
+                return `
+                  <div onclick="app.switchClass('${esc(cls.id)}')" class="glass-panel rounded-3xl p-4 cursor-pointer flex items-center justify-between ${isActive ? 'border-indigo-400 shadow-lg' : ''}">
+                    <div class="min-w-0 pr-2">
+                      <h3 class="text-base font-black text-gray-900 truncate flex items-center gap-2">
+                        ${esc(cls.name)}
+                        ${isActive ? '<span class="text-[9px] bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded-full uppercase">Active</span>' : ''}
+                      </h3>
+                      <p class="text-xs font-bold text-gray-500 mt-0.5">${count} Students${cls.teacherName ? ' · ' + esc(cls.teacherName) : ''}</p>
+                    </div>
+                    ${canEdit ? `
+                      <div class="flex gap-1.5 shrink-0">
+                        <button onclick="app.openModal('renameClass','${esc(cls.id)}');event.stopPropagation();" class="w-9 h-9 rounded-full glass-input flex items-center justify-center text-gray-600"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+                        <button onclick="app.openModal('deleteClass','${esc(cls.id)}');event.stopPropagation();" class="w-9 h-9 rounded-full glass-input flex items-center justify-center text-rose-600"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                      </div>` : `<i data-lucide="chevron-right" class="w-5 h-5 text-gray-400"></i>`}
+                  </div>`;
+              }).join('')}
+          </div>
+
+          ${canEdit ? `
+            <button onclick="app.openModal('createClass')" class="mt-6 w-full bg-indigo-600 hover:bg-indigo-700 text-white py-4 rounded-3xl font-black shadow-lg active:scale-95 transition-all flex items-center justify-center gap-2">
+              <i data-lucide="plus-circle" class="w-5 h-5"></i> New Class
+            </button>` : ''}
+        </div>`;
+    };
+
+    const renderDirectory = () => {
+      const cls = getActiveClass();
+      const students = getStudents();
+      const canEdit = state.activeRole === 'teacher';
+      return `
+        <div class="pb-32 px-5 pt-3">
+          <div class="flex justify-between items-end mb-5">
+            <div class="min-w-0 pr-3">
+              <h1 class="text-2xl font-black text-gray-900 truncate">${esc(cls?.name || 'Roster')}</h1>
+              <p class="text-xs font-bold text-gray-500">${students.length} Students enrolled</p>
+            </div>
+            ${canEdit ? `
+              <button onclick="app.toggleAddStudent()" class="glass-panel px-4 py-2.5 rounded-2xl text-xs font-black text-indigo-700 flex items-center gap-1.5">
+                <i data-lucide="${state.isAddingStudent ? 'x' : 'user-plus'}" class="w-4 h-4"></i>
+                ${state.isAddingStudent ? 'Cancel' : 'Add Student'}
+              </button>` : ''}
+          </div>
+
+          ${canEdit && state.isAddingStudent ? `
+            <form onsubmit="app.handleAddStudent(event)" class="glass-panel p-4 rounded-3xl mb-5 space-y-3">
+              <input id="newStudentRoll" type="number" placeholder="Roll No." class="w-full glass-input rounded-2xl px-4 py-3 text-sm font-bold" required />
+              <input id="newStudentName" type="text" placeholder="Student Full Name" class="w-full glass-input rounded-2xl px-4 py-3 text-sm font-bold" required />
+              <input id="newStudentEmail" type="email" oninput="app.updateStudentEmailPreview(this.value)" placeholder="Student Gmail (for 6-digit ID)" class="w-full glass-input rounded-2xl px-4 py-3 text-sm font-bold" required />
+              <p id="studentCodePreview" class="text-xs font-black text-indigo-600 font-mono">${state.studentPreviewCode ? '1:1 Student ID: ' + esc(state.studentPreviewCode) : ''}</p>
+              <button type="submit" class="w-full bg-indigo-600 text-white py-3.5 rounded-2xl font-black text-sm">Save & Issue Student ID</button>
+            </form>` : ''}
+
+          <div class="glass-panel rounded-[2rem] overflow-hidden divide-y divide-white/40">
+            ${students.length === 0 ? `<div class="p-10 text-center text-sm font-bold text-gray-500">No students enrolled yet.</div>` :
+              students.map(st => {
+                const avg = getStudentAverage(st);
+                const att = getStudentAttendanceStats(st.id);
+                const g = getGradeLetter(avg);
+                return `
+                  <div onclick="app.selectStudent('${esc(st.id)}')" class="p-4 flex items-center gap-3.5 hover:bg-white/60 cursor-pointer">
+                    <div class="w-11 h-11 rounded-2xl bg-indigo-100 text-indigo-800 flex items-center justify-center font-black text-xs shrink-0">${esc(st.rollNo)}</div>
+                    <div class="flex-1 min-w-0">
+                      <p class="font-black text-gray-900 truncate">${esc(st.name)}</p>
+                      <p class="text-[11px] font-bold text-gray-500 truncate">${att.percentage}% att · ${(st.marks || []).length} exams ${st.studentCode ? '· ID ' + esc(st.studentCode) : ''}</p>
+                    </div>
+                    ${(st.marks || []).length > 0 ? `<span class="text-[11px] font-black px-2.5 py-1 rounded-xl border ${g.color}">${avg}%</span>` : ''}
+                    <i data-lucide="chevron-right" class="w-4 h-4 text-gray-400"></i>
+                  </div>`;
+              }).join('')}
+          </div>
+        </div>`;
+    };
+
+    const renderStudentDetail = () => {
+      const student = getStudents().find(s => s.id === state.selectedStudentId);
+      if (!student) return renderDirectory();
+      const canEdit = state.activeRole === 'teacher';
+      const att = getStudentAttendanceStats(student.id);
+      const avg = getStudentAverage(student);
+      const grade = getGradeLetter(avg);
+
+      return `
+        <div class="pb-32 px-5 pt-3">
+          <div class="flex justify-between items-center mb-4">
+            <button onclick="app.changeTab('directory')" class="glass-panel px-4 py-2 rounded-xl text-xs font-black text-gray-700 flex items-center gap-1">
+              <i data-lucide="chevron-left" class="w-4 h-4"></i> Back
+            </button>
+            <button onclick="app.shareStudentReport('${esc(student.id)}')" class="glass-panel px-4 py-2 rounded-xl text-xs font-black text-indigo-700 flex items-center gap-1">
+              <i data-lucide="share-2" class="w-4 h-4"></i> Share Report
+            </button>
+          </div>
+
+          <div class="glass-panel rounded-[2rem] p-5 mb-5 relative">
+            <div class="flex items-center gap-2 mb-2 flex-wrap">
+              <span class="glass-input text-indigo-800 text-[10px] font-black px-2.5 py-1 rounded-xl">Roll: ${esc(student.rollNo)}</span>
+              ${student.studentCode ? `<span class="bg-indigo-100 text-indigo-700 text-[10px] font-black px-2.5 py-1 rounded-xl font-mono">ID: ${esc(student.studentCode)}</span>` : ''}
+            </div>
+            <h1 class="text-3xl font-black text-gray-900">${esc(student.name)}</h1>
+            ${student.email ? `<p class="text-xs font-bold text-gray-500 mt-0.5">${esc(student.email)}</p>` : ''}
+            <p class="text-sm font-bold text-gray-600 mt-3">
+              Average: ${(student.marks || []).length > 0 ? `<span class="px-2.5 py-1 rounded-xl text-xs font-black border ${grade.color}">${avg}% (${grade.letter})</span>` : 'N/A'}
+            </p>
+            ${canEdit ? `<button onclick="app.openModal('deleteStudent','${esc(student.id)}')" class="absolute top-4 right-4 p-2.5 rounded-2xl bg-rose-50 text-rose-600"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : ''}
+          </div>
+
+          <div class="grid grid-cols-3 gap-3 mb-5">
+            <div class="glass-panel rounded-2xl p-3 text-center"><p class="text-xl font-black text-emerald-600">${att.present}</p><p class="text-[10px] font-black text-gray-500 uppercase">Present</p></div>
+            <div class="glass-panel rounded-2xl p-3 text-center"><p class="text-xl font-black text-rose-500">${att.absent}</p><p class="text-[10px] font-black text-gray-500 uppercase">Absent</p></div>
+            <div class="glass-panel rounded-2xl p-3 text-center"><p class="text-xl font-black text-amber-500">${att.late}</p><p class="text-[10px] font-black text-gray-500 uppercase">Late</p></div>
+          </div>
+
+          <div class="glass-panel rounded-[2rem] p-5 mb-5">
+            <h3 class="text-[11px] font-black uppercase tracking-widest mb-3 ai-text-gradient">AI Performance Report</h3>
+            <div class="glass-input rounded-2xl p-4">${getAiAnalysis(student)}</div>
+          </div>
+
+          <div class="glass-panel rounded-[2rem] p-5">
+            <h3 class="text-xs font-black uppercase tracking-widest text-gray-500 mb-3">Exam Scores</h3>
+            ${canEdit ? `
+              <form onsubmit="app.handleAddMark(event,'${esc(student.id)}')" class="glass-input rounded-2xl p-4 space-y-3 mb-4">
+                <input id="markSubject" type="text" placeholder="Subject Name" class="w-full glass-input rounded-xl px-3 py-2.5 text-sm font-bold" required />
+                <div class="grid grid-cols-2 gap-2">
+                  <input id="markObtained" type="number" step="0.5" placeholder="Score" class="w-full glass-input rounded-xl px-3 py-2.5 text-sm font-black" required />
+                  <input id="markMax" type="number" value="100" class="w-full glass-input rounded-xl px-3 py-2.5 text-sm font-black" required />
+                </div>
+                <button type="submit" class="w-full bg-indigo-600 text-white py-3 rounded-xl font-black text-xs">Add Score</button>
+              </form>` : ''}
+            <div class="space-y-3">
+              ${(student.marks || []).length === 0 ? `<p class="text-xs font-bold text-gray-500 text-center py-4">No exam marks recorded.</p>` :
+                student.marks.map(m => {
+                  const p = Math.round((m.obtained / Math.max(1, m.max)) * 100);
+                  const g = getGradeLetter(p);
+                  return `
+                    <div class="glass-input rounded-2xl p-4 relative">
+                      <div class="flex justify-between items-center">
+                        <div>
+                          <p class="font-black text-gray-900">${esc(m.subject)}</p>
+                          <p class="text-xs font-bold text-gray-500">${m.obtained} / ${m.max}</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                          <span class="font-black text-lg text-gray-900">${p}%</span>
+                          <span class="text-[11px] font-black px-2.5 py-1 rounded-xl border ${g.color}">${g.letter}</span>
+                          ${canEdit ? `<button onclick="app.handleDeleteMark('${esc(student.id)}',${m.id})" class="p-1.5 text-rose-500"><i data-lucide="x" class="w-4 h-4"></i></button>` : ''}
+                        </div>
+                      </div>
+                    </div>`;
+                }).join('')}
+            </div>
+          </div>
+        </div>`;
+    };
+
+    const renderAttendanceCalendar = () => {
+      const students = getStudents();
+      const att = getAttendance();
+      const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+      const daysInMonth = new Date(state.currentYear, state.currentMonth + 1, 0).getDate();
+      const todayStr = new Date().toISOString().split('T')[0];
+
+      return `
+        <div class="pb-32 px-5 pt-3">
+          <h1 class="text-3xl font-black text-gray-900 mb-4">Attendance</h1>
+          ${renderTeacherSelfAttendanceCard()}
+          <div class="glass-panel rounded-3xl p-3 flex items-center justify-between mb-5">
+            <button onclick="app.changeMonth(-1)" class="p-2.5 rounded-2xl glass-input"><i data-lucide="chevron-left" class="w-5 h-5"></i></button>
+            <span class="font-black text-base text-gray-900">${months[state.currentMonth]} ${state.currentYear}</span>
+            <button onclick="app.changeMonth(1)" class="p-2.5 rounded-2xl glass-input"><i data-lucide="chevron-right" class="w-5 h-5"></i></button>
+          </div>
+          ${students.length === 0 ? `<div class="glass-panel rounded-3xl p-6 text-sm font-bold text-amber-800">Add students to mark attendance.</div>` : `
+            <div class="glass-panel rounded-[2rem] divide-y divide-white/40 max-h-[58vh] overflow-y-auto no-scrollbar">
+              ${Array.from({ length: daysInMonth }, (_, idx) => {
+                const day = idx + 1;
+                const dStr = `${state.currentYear}-${String(state.currentMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                const daily = att[dStr] || {};
+                const count = Object.keys(daily).length;
+                const isToday = dStr === todayStr;
+                return `
+                  <div onclick="app.selectDate('${dStr}')" class="p-4 flex items-center justify-between cursor-pointer hover:bg-white/60 ${isToday ? 'bg-indigo-50/70' : ''}">
+                    <div class="flex items-center gap-3.5">
+                      <div class="w-11 h-11 rounded-2xl flex items-center justify-center font-black ${isToday ? 'bg-indigo-600 text-white' : 'glass-input text-gray-800'}">${day}</div>
+                      <div>
+                        <p class="font-black text-sm text-gray-900">${isToday ? 'Today' : 'Day ' + day}</p>
+                        <p class="text-xs font-bold text-gray-500">${count}/${students.length} recorded</p>
+                      </div>
+                    </div>
+                    <i data-lucide="chevron-right" class="w-5 h-5 text-gray-400"></i>
+                  </div>`;
+              }).join('')}
+            </div>`}
+        </div>`;
+    };
+
+    const renderMarkAttendance = () => {
+      const students = getStudents();
+      const daily = getAttendance()[state.selectedDate] || {};
+      const canEdit = state.activeRole === 'teacher';
+      return `
+        <div class="pb-32 px-5 pt-3">
+          <button onclick="app.changeTab('attendance')" class="glass-panel px-4 py-2 rounded-xl text-xs font-black text-gray-700 flex items-center gap-1 mb-4">
+            <i data-lucide="chevron-left" class="w-4 h-4"></i> Back
+          </button>
+          <h1 class="text-2xl font-black text-gray-900">Mark Attendance</h1>
+          <p class="text-xs font-black text-indigo-600 mb-4">${esc(state.selectedDate)}</p>
+          ${canEdit && students.length > 0 ? `
+            <div class="flex gap-2 mb-4">
+              <button onclick="app.markAllAttendance('Present')" class="flex-1 py-3 bg-emerald-100 text-emerald-800 rounded-2xl text-xs font-black">All Present</button>
+              <button onclick="app.markAllAttendance('Absent')" class="flex-1 py-3 bg-rose-100 text-rose-800 rounded-2xl text-xs font-black">All Absent</button>
+            </div>` : ''}
+          <div class="space-y-3">
+            ${students.map(st => {
+              const s = daily[st.id];
+              return `
+                <div class="glass-panel rounded-3xl p-3.5 flex items-center justify-between gap-2">
+                  <div class="min-w-0">
+                    <p class="text-[11px] font-black text-indigo-600">Roll ${esc(st.rollNo)}</p>
+                    <p class="font-black text-gray-900 truncate">${esc(st.name)}</p>
+                  </div>
+                  <div class="flex gap-1.5 shrink-0">
+                    ${['Present', 'Absent', 'Late'].map(opt => {
+                      const short = opt[0];
+                      const activeCls = s === opt ? (opt === 'Present' ? 'bg-emerald-500 text-white' : opt === 'Absent' ? 'bg-rose-500 text-white' : 'bg-amber-500 text-white') : 'glass-input text-gray-500';
+                      return canEdit
+                        ? `<button onclick="app.markAttendance('${esc(state.selectedDate)}','${esc(st.id)}','${opt}')" class="w-10 h-10 rounded-xl font-black text-xs ${activeCls}">${short}</button>`
+                        : `<span class="w-10 h-10 rounded-xl font-black text-xs flex items-center justify-center ${activeCls}">${short}</span>`;
+                    }).join('')}
+                  </div>
+                </div>`;
+            }).join('')}
+          </div>
+        </div>`;
+    };
+
+    const renderNotices = () => {
+      const canPost = state.activeRole === 'principal' || state.activeRole === 'teacher';
+      return `
+        <div class="pb-32 px-5 pt-3">
+          <div class="flex justify-between items-end mb-5">
+            <div>
+              <h1 class="text-3xl font-black text-gray-900">Notices</h1>
+              <p class="text-xs font-bold text-gray-500">Live board across Principal, Teacher & Student</p>
+            </div>
+            ${canPost ? `
+              <button onclick="app.toggleAddNotice()" class="glass-panel px-4 py-2.5 rounded-2xl text-xs font-black text-indigo-700">
+                ${state.isAddingNotice ? 'Cancel' : 'Issue Notice'}
+              </button>` : ''}
+          </div>
+
+          ${canPost && state.isAddingNotice ? `
+            <form onsubmit="app.handleCreateNotice(event)" class="glass-panel rounded-3xl p-4 mb-5 space-y-3">
+              <input id="noticeTitle" type="text" placeholder="Notice Title" class="w-full glass-input rounded-2xl px-4 py-3 text-sm font-bold" required />
+              <textarea id="noticeBody" rows="3" placeholder="Notice details..." class="w-full glass-input rounded-2xl px-4 py-3 text-sm font-bold" required></textarea>
+              <div class="flex items-center justify-between gap-3">
+                <select id="noticeCategory" class="glass-input rounded-xl px-3 py-2 text-xs font-black">
+                  <option value="General">General</option>
+                  <option value="Exam">Exam</option>
+                  <option value="Holiday">Holiday</option>
+                  <option value="Urgent">Urgent</option>
+                </select>
+                <label class="text-xs font-black text-gray-700 flex items-center gap-1.5">
+                  <input id="noticePinned" type="checkbox" /> Pin Notice
+                </label>
+              </div>
+              <button type="submit" class="w-full bg-indigo-600 text-white py-3 rounded-2xl font-black text-sm">Publish Notice</button>
+            </form>` : ''}
+
+          <div class="space-y-3.5">
+            ${state.notices.length === 0 ? `<div class="glass-panel rounded-3xl p-8 text-center text-sm font-bold text-gray-500">No notices posted yet.</div>` :
+              state.notices.map(n => {
+                const canDelete = state.activeRole === 'principal' || n.authorUid === state.user.uid;
+                return `
+                  <div class="glass-panel rounded-3xl p-4">
+                    <div class="flex justify-between items-start gap-2 mb-2">
+                      <div class="flex items-center gap-1.5 flex-wrap">
+                        <span class="bg-indigo-100 text-indigo-700 text-[10px] font-black px-2.5 py-1 rounded-xl">${esc(n.category)}</span>
+                        ${n.pinned ? `<span class="bg-amber-100 text-amber-800 text-[10px] font-black px-2 py-1 rounded-xl">PINNED</span>` : ''}
+                      </div>
+                      ${canPost ? `
+                        <div class="flex gap-1.5">
+                          <button onclick="app.toggleNoticePin('${esc(n.id)}',${!!n.pinned})" class="p-1.5 rounded-xl glass-input text-xs font-black text-indigo-700"><i data-lucide="pin" class="w-3.5 h-3.5"></i></button>
+                          ${canDelete ? `<button onclick="app.deleteNotice('${esc(n.id)}')" class="p-1.5 rounded-xl glass-input text-rose-600"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : ''}
+                        </div>` : ''}
+                    </div>
+                    <h3 class="text-base font-black text-gray-900">${esc(n.title)}</h3>
+                    <p class="text-xs font-medium text-gray-700 mt-1 whitespace-pre-wrap">${esc(n.body)}</p>
+                    <p class="text-[10px] font-black text-gray-400 mt-3 uppercase">${esc(n.authorName)} · ${esc(n.authorRole)}</p>
+                  </div>`;
+              }).join('')}
+          </div>
+        </div>`;
+    };
+
+    const renderComplaints = () => {
+      const isPrincipal = state.activeRole === 'principal';
+      return `
+        <div class="pb-32 px-5 pt-3">
+          <div class="flex justify-between items-end mb-5">
+            <div>
+              <h1 class="text-3xl font-black text-gray-900">${isPrincipal ? 'Principal Inbox' : 'Principal Desk'}</h1>
+              <p class="text-xs font-bold text-gray-500">${isPrincipal ? 'All student & teacher complaints' : 'Send complaints directly to Principal'}</p>
+            </div>
+            ${!isPrincipal ? `
+              <button onclick="app.toggleAddComplaint()" class="glass-panel px-4 py-2.5 rounded-2xl text-xs font-black text-indigo-700">
+                ${state.isAddingComplaint ? 'Cancel' : 'New Complaint'}
+              </button>` : ''}
+          </div>
+
+          ${!isPrincipal && state.isAddingComplaint ? `
+            <form onsubmit="app.handleSubmitComplaint(event)" class="glass-panel rounded-3xl p-4 mb-5 space-y-3">
+              <input id="compSubject" type="text" placeholder="Subject" class="w-full glass-input rounded-2xl px-4 py-3 text-sm font-bold" required />
+              <textarea id="compDesc" rows="3" placeholder="Explain your concern..." class="w-full glass-input rounded-2xl px-4 py-3 text-sm font-bold" required></textarea>
+              <div class="grid grid-cols-2 gap-2">
+                <select id="compCategory" class="glass-input rounded-xl px-3 py-2 text-xs font-black">
+                  <option>Academic</option><option>Discipline</option><option>Facilities</option><option>Safety</option><option>Transport</option><option>Other</option>
+                </select>
+                <select id="compUrgency" class="glass-input rounded-xl px-3 py-2 text-xs font-black">
+                  <option value="1">Urgency 1 (Low)</option><option value="2">Urgency 2</option><option value="3" selected>Urgency 3 (Normal)</option><option value="4">Urgency 4</option><option value="5">Urgency 5 (Critical)</option>
+                </select>
+              </div>
+              <label class="text-xs font-black text-gray-700 flex items-center gap-1.5">
+                <input id="compAnon" type="checkbox" /> Submit Anonymously
+              </label>
+              <button type="submit" class="w-full bg-indigo-600 text-white py-3 rounded-2xl font-black text-sm">Send to Principal</button>
+            </form>` : ''}
+
+          <div class="space-y-3.5">
+            ${state.complaints.length === 0 ? `<div class="glass-panel rounded-3xl p-8 text-center text-sm font-bold text-gray-500">No complaints yet.</div>` :
+              state.complaints.map(c => `
+                <div class="glass-panel rounded-3xl p-4 space-y-2.5">
+                  <div class="flex justify-between items-center gap-2">
+                    <span class="bg-indigo-100 text-indigo-700 text-[10px] font-black px-2.5 py-1 rounded-xl">${esc(c.category)} · U${c.urgency || 3}</span>
+                    <span class="text-[10px] font-black px-2.5 py-1 rounded-xl ${c.status === 'Resolved' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800'}">${esc(c.status)}</span>
+                  </div>
+                  <h3 class="text-base font-black text-gray-900">${esc(c.subject)}</h3>
+                  <p class="text-xs font-medium text-gray-700 whitespace-pre-wrap">${esc(c.description)}</p>
+                  <p class="text-[10px] font-black text-gray-400 uppercase">${esc(c.senderName)} (${esc(c.senderRole)})</p>
+                  ${c.principalReply ? `<div class="glass-input rounded-2xl p-3 text-xs"><strong class="text-indigo-700">Principal Reply:</strong> ${esc(c.principalReply)}</div>` : ''}
+                  ${isPrincipal ? `
+                    <form onsubmit="app.handleReplyComplaint(event,'${esc(c.id)}')" class="glass-input rounded-2xl p-3 space-y-2">
+                      <select id="compStatus_${esc(c.id)}" class="w-full glass-input rounded-xl px-3 py-2 text-xs font-black">
+                        ${['Pending','In Review','Resolved'].map(st => `<option ${c.status === st ? 'selected' : ''}>${st}</option>`).join('')}
+                      </select>
+                      <input id="compReply_${esc(c.id)}" type="text" value="${esc(c.principalReply || '')}" placeholder="Write Principal response..." class="w-full glass-input rounded-xl px-3 py-2 text-xs font-bold" />
+                      <div class="flex gap-2">
+                        <button type="submit" class="flex-1 bg-indigo-600 text-white py-2 rounded-xl text-xs font-black">Update</button>
+                        <button type="button" onclick="app.deleteComplaint('${esc(c.id)}')" class="px-3 py-2 bg-rose-100 text-rose-700 rounded-xl text-xs font-black">Delete</button>
+                      </div>
+                    </form>` : ''}
+                </div>`).join('')}
+          </div>
+        </div>`;
+    };
+
+    const renderPrincipalAdmin = () => {
+      const today = todayIsoDate();
+      return `
+      <div class="pb-32 px-5 pt-3">
+        <h1 class="text-3xl font-black text-gray-900">Principal Control</h1>
+        <p class="text-xs font-bold text-gray-500 mb-4">Add Teachers, Issue 1:1 IDs & Revoke Access</p>
+
+        <div class="glass-panel rounded-3xl p-4 mb-5 flex items-center justify-between">
+          <div>
+            <p class="text-[10px] font-black uppercase tracking-widest text-indigo-600">Principal Master ID</p>
+            <p class="text-2xl font-black font-mono text-gray-900">${SCHOOL_MASTER_CODE}</p>
+            <p class="text-[11px] font-bold text-gray-500">${esc(HARDCODED_PRINCIPAL_EMAIL)}</p>
+          </div>
+          <button onclick="app.toggleAddTeacher()" class="bg-indigo-600 text-white px-4 py-3 rounded-2xl text-xs font-black">
+            ${state.isAddingTeacher ? 'Close' : '+ Add Teacher'}
+          </button>
+        </div>
+
+        ${state.isAddingTeacher ? `
+          <form onsubmit="app.handleAddTeacher(event)" class="glass-panel rounded-3xl p-4 mb-5 space-y-3">
+            <input id="teacherNameInput" type="text" placeholder="Teacher Full Name" class="w-full glass-input rounded-2xl px-4 py-3 text-sm font-bold" required />
+            <input id="teacherGmailInput" type="email" oninput="app.updateTeacherEmailPreview(this.value)" placeholder="Teacher Gmail" class="w-full glass-input rounded-2xl px-4 py-3 text-sm font-bold" required />
+            <p id="teacherCodePreview" class="text-xs font-black text-indigo-600 font-mono">${state.teacherPreviewCode ? '1:1 Teacher ID: ' + esc(state.teacherPreviewCode) : ''}</p>
+            <button type="submit" class="w-full bg-indigo-600 text-white py-3.5 rounded-2xl font-black text-sm">Issue 6-Digit Teacher ID</button>
+          </form>` : ''}
+
+        <h3 class="text-xs font-black uppercase tracking-widest text-gray-500 mb-2.5">All Issued Teacher & Student IDs</h3>
+        <div class="space-y-3">
+          ${state.accessGrants.filter(g => g.role !== 'principal').map(g => {
+            const isTeacher = g.role === 'teacher';
+            const clsCount = isTeacher
+              ? state.classes.filter(c => normalizeEmail(c.teacherEmail) === normalizeEmail(g.email) || (g.boundUid && c.teacherUid === g.boundUid)).length
+              : 0;
+            const todayAtt = isTeacher
+              ? state.teacherAttendance.find(r => r.isoDate === today && (normalizeEmail(r.teacherEmail) === normalizeEmail(g.email) || (g.boundUid && r.teacherUid === g.boundUid)))
+              : null;
+            return `
+            <div class="glass-panel rounded-3xl p-4 flex items-center justify-between gap-2">
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="bg-indigo-100 text-indigo-700 text-[10px] font-black px-2 py-0.5 rounded-lg uppercase">${esc(g.role)}</span>
+                  <span class="font-mono text-xs font-black text-gray-900">${esc(g.code)}</span>
+                  <span class="text-[10px] font-black px-2 py-0.5 rounded-lg ${g.revoked ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'}">${g.revoked ? 'REVOKED' : 'ACTIVE'}</span>
+                </div>
+                <p class="font-black text-sm text-gray-900 truncate mt-1">${esc(g.displayName)}</p>
+                <p class="text-[11px] font-bold text-gray-500 truncate">${esc(g.email)}</p>
+                ${isTeacher ? `<p class="text-[11px] font-black text-indigo-600 mt-1">${clsCount} classes · Today: ${todayAtt ? esc(todayAtt.status) : 'Not marked'}</p>` : ''}
+              </div>
+              <div class="flex flex-col gap-1.5 shrink-0">
+                <button onclick="app.copyIdInvite('${esc(g.code)}','${esc(g.email)}','${esc(g.role)}')" class="px-3 py-1.5 glass-input rounded-xl text-[11px] font-black text-indigo-700">Share ID</button>
+                <button onclick="app.toggleRevokeGrant('${esc(g.code)}',${!!g.revoked})" class="px-3 py-1.5 rounded-xl text-[11px] font-black ${g.revoked ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white'}">
+                  ${g.revoked ? 'Reinstate' : 'Revoke ID'}
+                </button>
+              </div>
+            </div>`;
+          }).join('') || `<div class="glass-panel rounded-3xl p-6 text-center text-xs font-bold text-gray-500">No Teacher or Student IDs issued yet.</div>`}
+        </div>
+      </div>`;
+    };
+
+    const renderModals = () => {
+      const box = document.getElementById('modal-container');
+      if (state.modalState === 'createClass') {
+        box.innerHTML = `
+          <div class="fixed inset-0 z-[100] bg-gray-900/45 backdrop-blur-sm flex items-center justify-center p-6">
+            <div class="glass-panel rounded-[2rem] p-6 w-full max-w-sm shadow-2xl">
+              <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-black text-gray-900">New Class</h3>
+                <button onclick="app.closeModal()" class="p-2 rounded-full glass-input"><i data-lucide="x" class="w-4 h-4"></i></button>
+              </div>
+              <form onsubmit="app.handleCreateClass(event)" class="space-y-4">
+                <input id="newClassNameInput" type="text" placeholder="e.g. Class 10 - Science" class="w-full glass-input rounded-2xl px-4 py-3.5 text-base font-black" required />
+                <button type="submit" class="w-full py-3.5 bg-indigo-600 text-white rounded-2xl font-black">Create Class</button>
+              </form>
+            </div>
+          </div>`;
+      } else if (state.modalState === 'renameClass') {
+        const cls = state.classes.find(c => c.id === state.targetId);
+        box.innerHTML = `
+          <div class="fixed inset-0 z-[100] bg-gray-900/45 backdrop-blur-sm flex items-center justify-center p-6">
+            <div class="glass-panel rounded-[2rem] p-6 w-full max-w-sm shadow-2xl">
+              <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-black text-gray-900">Rename Class</h3>
+                <button onclick="app.closeModal()" class="p-2 rounded-full glass-input"><i data-lucide="x" class="w-4 h-4"></i></button>
+              </div>
+              <form onsubmit="app.handleRenameClass(event)" class="space-y-4">
+                <input id="renameClassNameInput" type="text" value="${esc(cls?.name || '')}" class="w-full glass-input rounded-2xl px-4 py-3.5 text-base font-black" required />
+                <button type="submit" class="w-full py-3.5 bg-indigo-600 text-white rounded-2xl font-black">Save Name</button>
+              </form>
+            </div>
+          </div>`;
+      } else if (state.modalState === 'deleteClass' || state.modalState === 'deleteStudent') {
+        const isCls = state.modalState === 'deleteClass';
+        box.innerHTML = `
+          <div class="fixed inset-0 z-[100] bg-gray-900/45 backdrop-blur-sm flex items-center justify-center p-6">
+            <div class="glass-panel rounded-[2rem] p-6 w-full max-w-sm shadow-2xl text-center">
+              <h3 class="text-xl font-black text-gray-900 mb-2">Confirm Delete</h3>
+              <p class="text-xs font-bold text-gray-600 mb-6">Delete this ${isCls ? 'class and all its records' : 'student'} across Android & Web?</p>
+              <div class="flex gap-3">
+                <button onclick="app.closeModal()" class="flex-1 py-3 glass-input rounded-2xl font-black text-xs">Cancel</button>
+                <button onclick="app.${isCls ? 'confirmDeleteClass' : 'confirmDeleteStudent'}()" class="flex-1 py-3 bg-rose-600 text-white rounded-2xl font-black text-xs">Delete</button>
+              </div>
+            </div>
+          </div>`;
+      } else if (state.modalState === 'accountKey') {
+        box.innerHTML = `
+          <div class="fixed inset-0 z-[100] bg-gray-900/45 backdrop-blur-sm flex items-center justify-center p-6">
+            <div class="glass-panel rounded-[2rem] p-6 w-full max-w-sm shadow-2xl text-center">
+              <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-black text-gray-900">Verified Identity</h3>
+                <button onclick="app.closeModal()" class="p-2 rounded-full glass-input"><i data-lucide="x" class="w-4 h-4"></i></button>
+              </div>
+              <div class="glass-input rounded-2xl p-4 mb-4">
+                <p class="text-[10px] font-black uppercase text-indigo-600">1:1 6-Digit Master ID</p>
+                <p class="text-4xl font-black font-mono text-indigo-900 tracking-widest mt-1">${esc(state.assignedCode)}</p>
+                <p class="text-xs font-bold text-gray-600 mt-2">${esc(state.user?.email)}</p>
+                <p class="text-[10px] font-black uppercase text-indigo-600 mt-1">${esc(state.activeRole)} End</p>
+              </div>
+              <button onclick="app.signOutUser()" class="w-full py-3.5 bg-rose-600 text-white rounded-2xl font-black text-sm">Sign Out</button>
+            </div>
+          </div>`;
+      } else {
+        box.innerHTML = '';
+      }
+      lucide.createIcons({ root: box });
+    };
+
+    const render = () => {
+      const topBar = document.getElementById('top-bar');
+      const bottomWrap = document.getElementById('bottom-nav-wrap');
+      const content = document.getElementById('app-content');
+      const bottomNav = document.getElementById('bottom-nav');
+
+      if (state.authLoading) {
+        topBar.classList.add('hidden');
+        bottomWrap.classList.add('hidden');
+        content.innerHTML = `<div class="min-h-[80vh] flex items-center justify-center font-black text-indigo-600">Connecting Firebase...</div>`;
+        return;
+      }
+
+      if (state.sessionStatus !== 'ACTIVE') {
+        topBar.classList.add('hidden');
+        bottomWrap.classList.add('hidden');
+        if (state.sessionStatus === 'SIGNED_OUT') content.innerHTML = renderSignedOutView();
+        else if (state.sessionStatus === 'REVOKED') content.innerHTML = renderRevokedView();
+        else content.innerHTML = renderVerificationView();
+        lucide.createIcons();
+        return;
+      }
+
+      topBar.classList.remove('hidden');
+      topBar.classList.add('flex');
+      bottomWrap.classList.remove('hidden');
+      bottomWrap.classList.add('flex');
+
+      document.getElementById('sync-id-btn').innerHTML =
+        `<i data-lucide="key" class="w-3.5 h-3.5 text-indigo-600"></i><span class="font-mono font-black">${esc(state.assignedCode)}</span><span class="text-[9px] bg-indigo-100 text-indigo-700 px-1.5 py-0.5 rounded-lg uppercase">${esc(state.activeRole.slice(0, 3))}</span>`;
+
+      document.getElementById('sync-indicator').innerHTML =
+        state.syncStatus === 'synced'
+          ? `<i data-lucide="cloud-check" class="w-3.5 h-3.5 text-emerald-600"></i><span class="text-emerald-700">Live</span>`
+          : `<i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-indigo-600 animate-spin"></i><span class="text-indigo-700">Sync</span>`;
+
+      if (state.activeRole === 'principal') {
+        if (state.activeTab === 'notices') content.innerHTML = renderNotices();
+        else if (state.activeTab === 'complaints') content.innerHTML = renderComplaints();
+        else if (state.activeTab === 'admin') content.innerHTML = renderPrincipalAdmin();
+        else content.innerHTML = renderPrincipalOverview();
+      } else {
+        if (state.activeTab === 'classes') content.innerHTML = renderClassesDashboard();
+        else if (state.activeTab === 'directory') content.innerHTML = renderDirectory();
+        else if (state.activeTab === 'student_detail') content.innerHTML = renderStudentDetail();
+        else if (state.activeTab === 'attendance') content.innerHTML = renderAttendanceCalendar();
+        else if (state.activeTab === 'mark_attendance') content.innerHTML = renderMarkAttendance();
+        else if (state.activeTab === 'notices') content.innerHTML = renderNotices();
+        else if (state.activeTab === 'complaints') content.innerHTML = renderComplaints();
+        else content.innerHTML = renderClassesDashboard();
+      }
+
+      const tabs = state.activeRole === 'principal'
+        ? [
+            { id: 'classes', label: 'Overview', icon: 'landmark', active: state.activeTab === 'classes' },
+            { id: 'notices', label: 'Notices', icon: 'megaphone', active: state.activeTab === 'notices' },
+            { id: 'complaints', label: 'Inbox', icon: 'message-square', active: state.activeTab === 'complaints' },
+            { id: 'admin', label: 'IDs', icon: 'shield', active: state.activeTab === 'admin' }
+          ]
+        : [
+            { id: 'classes', label: 'Classes', icon: 'library', active: state.activeTab === 'classes' },
+            { id: 'directory', label: 'Roster', icon: 'users', active: state.activeTab === 'directory' || state.activeTab === 'student_detail' },
+            { id: 'attendance', label: 'Attend', icon: 'calendar', active: state.activeTab === 'attendance' || state.activeTab === 'mark_attendance' },
+            { id: 'notices', label: 'Notices', icon: 'megaphone', active: state.activeTab === 'notices' },
+            { id: 'complaints', label: 'Desk', icon: 'message-square', active: state.activeTab === 'complaints' }
+          ];
+
+      const activeIdx = Math.max(0, tabs.findIndex(t => t.active));
+      const pad = state.isNavInline ? 4 : 5;
+      bottomNav.classList.toggle('nav-inline', state.isNavInline);
+      bottomNav.innerHTML = `
+        <div class="lens-thumb" style="width: calc((100% - ${pad * 2}px) / ${tabs.length}); transform: translateX(${activeIdx * 100}%);"></div>
+        ${tabs.map(t => `
+          <button onclick="app.changeTab('${t.id}')" class="tab-btn ${t.active ? 'active' : ''}">
+            <span class="tab-icon"><i data-lucide="${t.icon}" class="w-4 h-4"></i></span>
+            <span class="tab-label">${t.label}</span>
+          </button>`).join('')}`;
+
+      renderModals();
+
+      if (state.toastMessage) {
+        let toastEl = document.getElementById('toast-banner');
+        if (!toastEl) {
+          toastEl = document.createElement('div');
+          toastEl.id = 'toast-banner';
+          toastEl.className = 'fixed top-16 left-1/2 -translate-x-1/2 z-[120] glass-panel px-4 py-2 rounded-2xl text-xs font-black text-indigo-900 shadow-lg';
+          document.body.appendChild(toastEl);
+        }
+        toastEl.textContent = state.toastMessage;
+      } else {
+        document.getElementById('toast-banner')?.remove();
+      }
+
+      lucide.createIcons();
+    };
+
+    render();
+  </script>
+</body>
+</html>

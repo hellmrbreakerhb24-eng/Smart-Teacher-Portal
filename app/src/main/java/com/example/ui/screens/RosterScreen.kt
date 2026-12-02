@@ -28,6 +28,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Email
+import androidx.compose.material.icons.rounded.Key
 import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.PersonAdd
 import androidx.compose.material.icons.rounded.Search
@@ -59,7 +61,10 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.example.model.AccessGrant
 import com.example.model.ClassRoom
+import com.example.model.PortalConfig
 import com.example.model.UserRole
 import com.example.model.getStudentAttendanceStats
 import com.example.model.getStudentAverage
@@ -70,23 +75,26 @@ import com.example.ui.components.LiquidGlassCard
 import com.example.ui.theme.AmberDarkBg
 import com.example.ui.theme.AmberLightBg
 import com.example.ui.theme.AmberSolid
+import com.example.ui.theme.JetBrainsMonoFontFamily
 import com.example.ui.theme.LocalGlassPalette
+import com.example.ui.theme.RoseSolid
 import com.example.util.ShareSheetHelper
 
 @Composable
 fun RosterScreen(
     classRoom: ClassRoom,
     activeRole: UserRole,
+    accessGrants: List<AccessGrant>,
     isAddingStudent: Boolean,
     onToggleAddStudent: () -> Unit,
-    onAddStudent: (rollNo: String, name: String) -> Unit,
+    onAddStudent: (rollNo: String, name: String, studentEmail: String) -> Unit,
     onSelectStudent: (String) -> Unit,
     onGoToAttendance: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val palette = LocalGlassPalette.current
     val context = LocalContext.current
-    val canEdit = activeRole == UserRole.PRINCIPAL || activeRole == UserRole.TEACHER
+    val canEdit = activeRole == UserRole.TEACHER
 
     val todayStr = todayIsoDate()
     val todayMarked = classRoom.attendance[todayStr]?.size ?: 0
@@ -94,13 +102,24 @@ fun RosterScreen(
 
     var rollInput by rememberSaveable { mutableStateOf("") }
     var nameInput by rememberSaveable { mutableStateOf("") }
+    var emailInput by rememberSaveable { mutableStateOf("") }
     var searchQuery by rememberSaveable { mutableStateOf("") }
+
+    val grantMap = remember(accessGrants) { accessGrants.associateBy { it.code } }
+
+    val previewStudentCode = remember(emailInput) {
+        val clean = PortalConfig.normalizeEmail(emailInput)
+        if (clean.contains("@") && clean.contains(".")) PortalConfig.deterministicSixDigitCode(clean) else null
+    }
 
     val filteredStudents = remember(classRoom.students, searchQuery) {
         val q = searchQuery.trim()
         if (q.isEmpty()) classRoom.students
         else classRoom.students.filter {
-            it.name.contains(q, ignoreCase = true) || it.rollNo.contains(q, ignoreCase = true)
+            it.name.contains(q, ignoreCase = true) ||
+                it.rollNo.contains(q, ignoreCase = true) ||
+                it.email.contains(q, ignoreCase = true) ||
+                it.studentCode.contains(q, ignoreCase = true)
         }
     }
 
@@ -300,22 +319,64 @@ fun RosterScreen(
                                     .fillMaxWidth()
                                     .testTag("new_student_name_input")
                             )
+                            OutlinedTextField(
+                                value = emailInput,
+                                onValueChange = { emailInput = it },
+                                leadingIcon = { Icon(Icons.Rounded.Email, contentDescription = null, tint = palette.accent) },
+                                placeholder = { Text("Student Gmail (issues 6-digit ID) 📧", color = palette.textMuted) },
+                                singleLine = true,
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+                                shape = RoundedCornerShape(16.dp),
+                                colors = tfColors,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .testTag("new_student_email_input")
+                            )
+                            if (previewStudentCode != null) {
+                                Surface(
+                                    shape = RoundedCornerShape(14.dp),
+                                    color = palette.accentLight,
+                                    border = BorderStroke(1.dp, palette.accent.copy(alpha = 0.35f)),
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Row(
+                                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Text(
+                                            text = "Issued Student 6-Digit ID:",
+                                            style = MaterialTheme.typography.labelMedium,
+                                            fontWeight = FontWeight.Bold,
+                                            color = palette.textPrimary
+                                        )
+                                        Text(
+                                            text = previewStudentCode,
+                                            fontFamily = JetBrainsMonoFontFamily,
+                                            fontWeight = FontWeight.Black,
+                                            color = palette.accent,
+                                            letterSpacing = 1.5.sp
+                                        )
+                                    }
+                                }
+                            }
                             LiquidButton(
                                 onClick = {
-                                    if (rollInput.isNotBlank() && nameInput.isNotBlank()) {
-                                        onAddStudent(rollInput, nameInput)
+                                    if (rollInput.isNotBlank() && nameInput.isNotBlank() && previewStudentCode != null) {
+                                        onAddStudent(rollInput, nameInput, emailInput)
                                         rollInput = ""
                                         nameInput = ""
+                                        emailInput = ""
                                     }
                                 },
-                                enabled = rollInput.isNotBlank() && nameInput.isNotBlank(),
+                                enabled = rollInput.isNotBlank() && nameInput.isNotBlank() && previewStudentCode != null,
                                 isAccent = true,
                                 shape = RoundedCornerShape(16.dp),
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .testTag("save_student_button")
                             ) {
-                                Text("Save Student ✅", fontWeight = FontWeight.Black, color = Color.White)
+                                Text("Save Student & Issue 6-Digit ID ✅", fontWeight = FontWeight.Black, color = Color.White)
                             }
                         }
                     }
@@ -329,7 +390,7 @@ fun RosterScreen(
                     value = searchQuery,
                     onValueChange = { searchQuery = it },
                     leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null, tint = palette.accent) },
-                    placeholder = { Text("Search student name or roll no...", color = palette.textMuted) },
+                    placeholder = { Text("Search name, roll no, Gmail, or ID...", color = palette.textMuted) },
                     singleLine = true,
                     shape = RoundedCornerShape(18.dp),
                     colors = OutlinedTextFieldDefaults.colors(
@@ -384,7 +445,7 @@ fun RosterScreen(
                         Spacer(Modifier.height(6.dp))
                         Text(
                             text = if (classRoom.students.isEmpty() && canEdit) {
-                                "Tap 'Add' to build your roster! 🦄✨"
+                                "Tap 'Add' to register a student with Gmail + 6-digit ID."
                             } else if (classRoom.students.isEmpty()) {
                                 "Waiting for Teacher or Principal to add students."
                             } else {
@@ -406,6 +467,9 @@ fun RosterScreen(
                     filteredStudents.forEachIndexed { idx, student ->
                         val avg = getStudentAverage(student)
                         val att = getStudentAttendanceStats(student.id, classRoom.attendance)
+                        val grant = grantMap[student.studentCode]
+                        val isRevoked = grant?.revoked == true
+
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -413,7 +477,7 @@ fun RosterScreen(
                                 .padding(horizontal = 18.dp, vertical = 16.dp)
                                 .testTag("student_row_${student.id}"),
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(14.dp)
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
                             Surface(
                                 shape = RoundedCornerShape(16.dp),
@@ -432,21 +496,67 @@ fun RosterScreen(
                             }
 
                             Column(modifier = Modifier.weight(1f)) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    Text(
+                                        text = student.name,
+                                        style = MaterialTheme.typography.titleMedium,
+                                        fontWeight = FontWeight.Black,
+                                        color = palette.textPrimary,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                        modifier = Modifier.weight(1f, fill = false)
+                                    )
+                                    if (isRevoked) {
+                                        Surface(shape = CircleShape, color = RoseSolid.copy(alpha = 0.16f)) {
+                                            Text(
+                                                text = "REVOKED",
+                                                fontSize = 8.sp,
+                                                fontWeight = FontWeight.Black,
+                                                color = RoseSolid,
+                                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                            )
+                                        }
+                                    }
+                                }
+                                Spacer(Modifier.height(2.dp))
                                 Text(
-                                    text = student.name,
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.Black,
-                                    color = palette.textPrimary,
+                                    text = "${att.percentage}% att · ${student.marks.size} exams" +
+                                        if (student.studentCode.isNotBlank()) " · ID ${student.studentCode}" else "",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = palette.textMuted,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
-                                Spacer(Modifier.height(2.dp))
-                                Text(
-                                    text = "${att.percentage}% att · ${student.marks.size} exams",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    fontWeight = FontWeight.Bold,
-                                    color = palette.textMuted
-                                )
+                            }
+
+                            if (canEdit && student.studentCode.isNotBlank()) {
+                                IconButton(
+                                    onClick = {
+                                        val shareGrant = grant ?: AccessGrant(
+                                            code = student.studentCode,
+                                            schoolCode = PortalConfig.SCHOOL_MASTER_CODE,
+                                            email = student.email,
+                                            displayName = student.name,
+                                            role = UserRole.STUDENT,
+                                            rollNo = student.rollNo,
+                                            classId = classRoom.id,
+                                            className = classRoom.name
+                                        )
+                                        ShareSheetHelper.shareCredentialId(context, shareGrant)
+                                    },
+                                    modifier = Modifier.size(40.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Key,
+                                        contentDescription = "Share Student ID ${student.studentCode}",
+                                        tint = palette.accent,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                }
                             }
 
                             if (student.marks.isNotEmpty()) {

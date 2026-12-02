@@ -21,14 +21,14 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.auth.authStateFlow
 import com.example.auth.signOut
 import com.example.data.FirestorePortalRepository
-import com.example.data.OfflinePortalRepository
 import com.example.data.PortalPreferences
-import com.example.model.OfflineAccount
+import com.example.model.AuthSessionStatus
 import com.example.ui.screens.AuthScreen
 import com.example.ui.screens.PortalShellScreen
 import com.example.ui.theme.AppThemeMode
 import com.example.ui.theme.SmartTeacherTheme
 import com.example.ui.viewmodel.PortalViewModel
+import com.example.ui.viewmodel.UiState
 import com.google.firebase.Firebase
 import com.google.firebase.auth.auth
 
@@ -63,101 +63,80 @@ fun AppNavigation(
     val context = LocalContext.current
     val auth = remember { Firebase.auth }
     val currentUser by auth.authStateFlow().collectAsStateWithLifecycle(initialValue = auth.currentUser)
-    var activeOfflineAccount by remember {
-        mutableStateOf<OfflineAccount?>(PortalPreferences.getCurrentOfflineSession(context))
-    }
 
     val scope = rememberCoroutineScope()
     val credentialManager = remember(context) { CredentialManager.create(context) }
 
     val user = currentUser
-    when {
-        user != null -> {
-            val uid = user.uid
-            key(uid) {
-                val cloudViewModel: PortalViewModel = viewModel(
-                    key = "cloud_$uid",
-                    factory = viewModelFactory {
-                        initializer {
-                            val app = checkNotNull(this[APPLICATION_KEY]) {
-                                "APPLICATION_KEY missing from CreationExtras"
-                            }
-                            val repo = FirestorePortalRepository(
-                                context = app,
-                                currentUserId = uid,
-                                userEmail = user.email,
-                                userDisplayName = user.displayName.orEmpty()
-                            )
-                            PortalViewModel(
-                                repository = repo,
-                                isCloudMode = true,
-                                initialGlassConfig = PortalPreferences.loadGlassConfig(app),
-                                onPersistGlassConfig = { PortalPreferences.saveGlassConfig(app, it) }
-                            )
+    if (user == null) {
+        AuthScreen(
+            themeMode = themeMode,
+            onThemeCycle = onThemeCycle,
+            signedInEmail = null,
+            signedInName = null,
+            portalState = null,
+            isVerifying = false,
+            verificationError = null,
+            onClearError = {},
+            onVerifyEnd = { _, _ -> },
+            onSignOut = {}
+        )
+    } else {
+        val uid = user.uid
+        key(uid) {
+            val portalViewModel: PortalViewModel = viewModel(
+                key = "cloud_$uid",
+                factory = viewModelFactory {
+                    initializer {
+                        val app = checkNotNull(this[APPLICATION_KEY]) {
+                            "APPLICATION_KEY missing from CreationExtras"
                         }
+                        val repo = FirestorePortalRepository(
+                            context = app,
+                            currentUserId = uid,
+                            userEmail = user.email,
+                            userDisplayName = user.displayName.orEmpty()
+                        )
+                        PortalViewModel(
+                            repository = repo,
+                            initialGlassConfig = PortalPreferences.loadGlassConfig(app),
+                            onPersistGlassConfig = { PortalPreferences.saveGlassConfig(app, it) }
+                        )
                     }
-                )
-                PortalShellScreen(
-                    viewModel = cloudViewModel,
-                    themeMode = themeMode,
-                    onThemeCycle = onThemeCycle,
-                    onSwitchToCloudAuth = {},
-                    onSignOut = {
-                        PortalPreferences.clearOfflineSession(context)
-                        activeOfflineAccount = null
-                        signOut(credentialManager = credentialManager, scope = scope)
-                    }
-                )
-            }
-        }
-
-        activeOfflineAccount != null -> {
-            val offlineAcc = activeOfflineAccount!!
-            key("offline_${offlineAcc.email}") {
-                val offlineViewModel: PortalViewModel = viewModel(
-                    key = "offline_${offlineAcc.email}",
-                    factory = viewModelFactory {
-                        initializer {
-                            val app = checkNotNull(this[APPLICATION_KEY]) {
-                                "APPLICATION_KEY missing from CreationExtras"
-                            }
-                            PortalViewModel(
-                                repository = OfflinePortalRepository(app, offlineAcc),
-                                isCloudMode = false,
-                                initialGlassConfig = PortalPreferences.loadGlassConfig(app),
-                                onPersistGlassConfig = { PortalPreferences.saveGlassConfig(app, it) }
-                            )
-                        }
-                    }
-                )
-                PortalShellScreen(
-                    viewModel = offlineViewModel,
-                    themeMode = themeMode,
-                    onThemeCycle = onThemeCycle,
-                    onSwitchToCloudAuth = {
-                        PortalPreferences.clearOfflineSession(context)
-                        activeOfflineAccount = null
-                    },
-                    onSignOut = {
-                        PortalPreferences.clearOfflineSession(context)
-                        activeOfflineAccount = null
-                    }
-                )
-            }
-        }
-
-        else -> {
-            AuthScreen(
-                themeMode = themeMode,
-                onThemeCycle = onThemeCycle,
-                onAuthSuccess = {
-                    PortalPreferences.clearOfflineSession(context)
-                    activeOfflineAccount = null
-                },
-                onOfflineSignInSuccess = { acc ->
-                    activeOfflineAccount = acc
                 }
             )
+
+            val portalState by portalViewModel.portalState.collectAsStateWithLifecycle()
+            val isVerifying by portalViewModel.isVerifyingEnd.collectAsStateWithLifecycle()
+            val verificationError by portalViewModel.verificationError.collectAsStateWithLifecycle()
+
+            val handleSignOut: () -> Unit = {
+                PortalPreferences.clearVerifiedCode(context, user.email)
+                signOut(credentialManager = credentialManager, scope = scope)
+            }
+
+            val successSnap = (portalState as? UiState.Success)?.data
+            if (successSnap != null && successSnap.sessionStatus == AuthSessionStatus.ACTIVE) {
+                PortalShellScreen(
+                    viewModel = portalViewModel,
+                    themeMode = themeMode,
+                    onThemeCycle = onThemeCycle,
+                    onSignOut = handleSignOut
+                )
+            } else {
+                AuthScreen(
+                    themeMode = themeMode,
+                    onThemeCycle = onThemeCycle,
+                    signedInEmail = user.email,
+                    signedInName = user.displayName,
+                    portalState = portalState,
+                    isVerifying = isVerifying,
+                    verificationError = verificationError,
+                    onClearError = portalViewModel::clearVerificationError,
+                    onVerifyEnd = portalViewModel::verifyAndEnterEnd,
+                    onSignOut = handleSignOut
+                )
+            }
         }
     }
 }

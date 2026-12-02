@@ -86,7 +86,7 @@ fun StudentDetailScreen(
     onDeleteMark: (markId: Long) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val canEdit = activeRole == UserRole.PRINCIPAL || activeRole == UserRole.TEACHER
+    val canEdit = activeRole == UserRole.TEACHER
     val palette = LocalGlassPalette.current
     val context = LocalContext.current
 

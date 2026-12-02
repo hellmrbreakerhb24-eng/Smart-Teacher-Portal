@@ -27,12 +27,25 @@ jobs:
         with:
           gradle-version: '9.3.1'
 
+      - name: Check release signing configuration
+        id: check_signing
+        env:
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ -n "$STORE_PASSWORD" ] && [ -n "$KEY_PASSWORD" ]; then
+            echo "has_signing=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_signing=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Build Debug APK
         run: gradle :app:assembleDebug --no-daemon
 
       - name: Build Release APK (if signing secrets configured)
-        if: ${{ secrets.STORE_PASSWORD != '' && secrets.KEY_PASSWORD != '' }}
+        if: steps.check_signing.outputs.has_signing == 'true'
         env:
+          KEYSTORE_PATH: ${{ secrets.KEYSTORE_PATH }}
           STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: gradle :app:assembleRelease --no-daemon
@@ -45,7 +58,7 @@ jobs:
           if-no-files-found: error
 
       - name: Upload Release APK Artifact
-        if: ${{ secrets.STORE_PASSWORD != '' && secrets.KEY_PASSWORD != '' }}
+        if: steps.check_signing.outputs.has_signing == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: smart-teacher-portal-release-apk

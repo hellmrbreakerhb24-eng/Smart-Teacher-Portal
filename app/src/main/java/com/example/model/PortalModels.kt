@@ -1,10 +1,45 @@
 package com.example.model
 
+import java.security.MessageDigest
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 import kotlin.math.roundToInt
+
+object PortalConfig {
+    const val HARDCODED_PRINCIPAL_EMAIL = "hellmrbreakerhb24@gmail.com"
+    const val RTDB_BASE_URL = "https://attendance-a95ee-default-rtdb.asia-southeast1.firebasedatabase.app"
+    const val RTDB_APP_ID = "smart-teacher-portal"
+
+    fun normalizeEmail(email: String?): String =
+        email?.trim()?.lowercase(Locale.US).orEmpty()
+
+    fun isHardcodedPrincipal(email: String?): Boolean =
+        normalizeEmail(email) == HARDCODED_PRINCIPAL_EMAIL
+
+    fun isValidSixDigitCode(code: String): Boolean =
+        code.matches(Regex("^[0-9]{6}$"))
+
+    /**
+     * Deterministic 1:1 6-digit numeric master ID derived from lowercase email.
+     * Matches the Web Portal SHA-256 implementation byte-for-byte.
+     */
+    fun deterministicSixDigitCode(email: String): String {
+        val clean = normalizeEmail(email)
+        val digest = MessageDigest.getInstance("SHA-256")
+            .digest("STP-V1:$clean".toByteArray(Charsets.UTF_8))
+        val unsignedInt = ((digest[0].toLong() and 0xFFL) shl 24) or
+            ((digest[1].toLong() and 0xFFL) shl 16) or
+            ((digest[2].toLong() and 0xFFL) shl 8) or
+            (digest[3].toLong() and 0xFFL)
+        val sixDigit = (unsignedInt % 900_000L) + 100_000L
+        return sixDigit.toString()
+    }
+
+    val SCHOOL_MASTER_CODE: String
+        get() = deterministicSixDigitCode(HARDCODED_PRINCIPAL_EMAIL)
+}
 
 enum class UserRole(
     val wireValue: String,
@@ -18,7 +53,7 @@ enum class UserRole(
 
     companion object {
         fun fromWire(raw: String?): UserRole =
-            entries.firstOrNull { it.wireValue.equals(raw, ignoreCase = true) } ?: TEACHER
+            entries.firstOrNull { it.wireValue.equals(raw, ignoreCase = true) } ?: STUDENT
     }
 }
 
@@ -29,7 +64,14 @@ enum class PortalTab {
     ATTENDANCE,
     MARK_ATTENDANCE,
     NOTICES,
-    COMPLAINTS
+    COMPLAINTS,
+    ADMIN
+}
+
+enum class AuthSessionStatus {
+    NEEDS_VERIFICATION,
+    ACTIVE,
+    REVOKED
 }
 
 enum class AttendanceStatus(val wireValue: String, val shortLabel: String) {
@@ -42,6 +84,31 @@ enum class AttendanceStatus(val wireValue: String, val shortLabel: String) {
             entries.firstOrNull { it.wireValue == value }
     }
 }
+
+enum class TeacherAttendanceStatus(val wireValue: String, val shortLabel: String) {
+    PRESENT("Present", "P"),
+    LATE("Late", "L"),
+    ABSENT("Absent", "A"),
+    ON_LEAVE("On Leave", "OL");
+
+    companion object {
+        fun fromWire(value: String?): TeacherAttendanceStatus? =
+            entries.firstOrNull { it.wireValue.equals(value, ignoreCase = true) }
+    }
+}
+
+data class TeacherAttendanceRecord(
+    val id: String,
+    val schoolCode: String,
+    val teacherUid: String,
+    val teacherName: String,
+    val teacherEmail: String,
+    val teacherCode: String,
+    val isoDate: String,
+    val status: TeacherAttendanceStatus,
+    val note: String = "",
+    val updatedAtMillis: Long = 0L
+)
 
 enum class GradeTier {
     A_PLUS, A, B, C, D, F
@@ -66,7 +133,25 @@ data class Student(
     val id: String,
     val rollNo: String,
     val name: String,
+    val email: String = "",
+    val studentCode: String = "",
     val marks: List<ExamMark> = emptyList()
+)
+
+data class AccessGrant(
+    val code: String,
+    val schoolCode: String,
+    val email: String,
+    val displayName: String,
+    val role: UserRole,
+    val rollNo: String = "",
+    val classId: String = "",
+    val className: String = "",
+    val issuedByUid: String = "",
+    val issuedByEmail: String = "",
+    val boundUid: String = "",
+    val revoked: Boolean = false,
+    val createdAtMillis: Long = 0L
 )
 
 data class AttendanceStats(
@@ -93,7 +178,16 @@ data class ClassRoom(
     val sortOrder: Long,
     val students: List<Student> = emptyList(),
     val attendance: Map<String, Map<String, String>> = emptyMap(),
-    val memberUids: List<String> = emptyList()
+    val teacherUid: String = "",
+    val teacherName: String = "",
+    val teacherEmail: String = ""
+)
+
+data class ClassOverviewStats(
+    val studentCount: Int,
+    val averageExamPercent: Int,
+    val averageAttendancePercent: Int,
+    val todayMarkedCount: Int
 )
 
 enum class NoticeCategory(val wireValue: String, val emoji: String) {
@@ -161,13 +255,6 @@ data class ComplaintItem(
     val repliedAtMillis: Long? = null
 )
 
-data class OfflineAccount(
-    val email: String,
-    val displayName: String,
-    val passcode: String,
-    val role: UserRole
-)
-
 data class LiquidGlassConfig(
     val blurDp: Float = 16f,
     val refractionDp: Float = 20f,
@@ -175,19 +262,9 @@ data class LiquidGlassConfig(
     val compactBottomBar: Boolean = false
 )
 
-data class MasterSyncMeta(
-    val masterId: String,
-    val ownerId: String,
-    val approvedUids: List<String>,
-    val pendingRequesterUid: String?,
-    val pendingDeviceLabel: String?,
-    val pendingStatus: String
-)
-
 enum class SyncStatus {
     CONNECTING,
     SYNCED,
-    OFFLINE,
     ERROR
 }
 
@@ -196,24 +273,26 @@ enum class PortalModal {
     RENAME_CLASS,
     DELETE_CLASS,
     DELETE_STUDENT,
-    JOIN_MASTER,
-    LIQUID_SETTINGS,
-    ROLE_SWITCHER
+    ACCOUNT_KEY,
+    LIQUID_SETTINGS
 }
 
 data class PortalSnapshot(
     val masterId: String,
+    val assignedCode: String,
     val deviceId: String,
-    val classes: List<ClassRoom>,
+    val sessionStatus: AuthSessionStatus,
+    val classes: List<ClassRoom> = emptyList(),
+    val teacherAttendance: List<TeacherAttendanceRecord> = emptyList(),
     val notices: List<NoticeItem> = emptyList(),
     val complaints: List<ComplaintItem> = emptyList(),
-    val meta: MasterSyncMeta?,
-    val syncStatus: SyncStatus,
-    val isCloudMode: Boolean,
+    val accessGrants: List<AccessGrant> = emptyList(),
+    val myGrant: AccessGrant? = null,
+    val syncStatus: SyncStatus = SyncStatus.CONNECTING,
     val currentUserId: String,
     val userEmail: String?,
-    val displayName: String = "Teacher",
-    val activeRole: UserRole = UserRole.TEACHER
+    val displayName: String,
+    val activeRole: UserRole
 )
 
 fun getGradeLetter(percent: Int): GradeInfo = when {
@@ -365,19 +444,36 @@ fun formatShortTimestamp(millis: Long): String {
     }
 }
 
-fun generateMasterKey(): String {
-    val chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
-    return buildString(6) {
-        repeat(6) { append(chars.random()) }
-    }
-}
-
 fun generateDeviceLabel(): String {
     val chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
     return "DEV-" + buildString(8) {
         repeat(8) { append(chars.random()) }
     }
 }
+
+fun getClassOverviewStats(cls: ClassRoom, todayIso: String = todayIsoDate()): ClassOverviewStats {
+    val students = cls.students
+    if (students.isEmpty()) {
+        return ClassOverviewStats(studentCount = 0, averageExamPercent = 0, averageAttendancePercent = 0, todayMarkedCount = 0)
+    }
+    val examScores = students.filter { it.marks.isNotEmpty() }.map { getStudentAverage(it) }
+    val avgExam = if (examScores.isEmpty()) 0 else examScores.average().roundToInt()
+
+    val attPercentages = students.map { getStudentAttendanceStats(it.id, cls.attendance) }
+        .filter { it.total > 0 }
+        .map { it.percentage }
+    val avgAtt = if (attPercentages.isEmpty()) 0 else attPercentages.average().roundToInt()
+    val todayCount = cls.attendance[todayIso]?.size ?: 0
+    return ClassOverviewStats(
+        studentCount = students.size,
+        averageExamPercent = avgExam,
+        averageAttendancePercent = avgAtt,
+        todayMarkedCount = todayCount
+    )
+}
+
+fun teacherAttendanceRecordId(isoDate: String, teacherUid: String): String =
+    "${isoDate.trim()}_${teacherUid.trim()}"
 
 fun generateClassId(): String {
     return "CLS-" + System.currentTimeMillis().toString(36).uppercase(Locale.US)

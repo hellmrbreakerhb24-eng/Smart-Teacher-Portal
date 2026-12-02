@@ -2,6 +2,7 @@ package com.example.util
 
 import android.content.Context
 import android.content.Intent
+import com.example.model.AccessGrant
 import com.example.model.ClassRoom
 import com.example.model.NoticeItem
 import com.example.model.Student
@@ -14,6 +15,30 @@ import com.example.model.getStudentAverage
 import java.util.Locale
 
 object ShareSheetHelper {
+
+    fun shareCredentialId(
+        context: Context,
+        grant: AccessGrant
+    ) {
+        val body = buildString {
+            appendLine("SMART TEACHER PORTAL — ACCESS CREDENTIALS")
+            appendLine("=========================================")
+            appendLine("Role End: ${grant.role.badgeTitle}")
+            appendLine("Name: ${grant.displayName}")
+            if (grant.className.isNotBlank()) {
+                appendLine("Class: ${grant.className} (Roll ${grant.rollNo})")
+            }
+            appendLine("Registered Gmail: ${grant.email}")
+            appendLine("6-Digit Access ID: ${grant.code}")
+            appendLine()
+            appendLine("Sign in with Google using ${grant.email} and enter code ${grant.code} in both Android & Web portals.")
+        }
+        launchShareChooser(
+            context = context,
+            subject = "${grant.role.label} Portal ID for ${grant.displayName}: ${grant.code}",
+            text = body
+        )
+    }
 
     fun shareNotice(
         context: Context,
@@ -51,6 +76,9 @@ object ShareSheetHelper {
             appendLine("======================================")
             appendLine("Class: ${classRoom.name}")
             appendLine("Student: ${student.name} (Roll No: ${student.rollNo})")
+            if (student.email.isNotBlank()) {
+                appendLine("Gmail: ${student.email} | ID: ${student.studentCode}")
+            }
             appendLine(
                 if (student.marks.isNotEmpty()) {
                     "Overall Average: $avg% (Grade ${grade.letter})"
@@ -164,7 +192,7 @@ object ShareSheetHelper {
             putExtra(Intent.EXTRA_SUBJECT, subject)
             putExtra(Intent.EXTRA_TEXT, text)
         }
-        val chooser = Intent.createChooser(intent, "Share Report")
+        val chooser = Intent.createChooser(intent, "Share")
         chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         context.startActivity(chooser)
     }

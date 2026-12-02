@@ -131,12 +131,11 @@ fun GlassCard(
 
 @Composable
 fun TopStatusBar(
-    masterId: String,
+    assignedCode: String,
     activeRole: UserRole,
     syncStatus: SyncStatus,
     themeMode: AppThemeMode,
-    onMasterKeyClick: () -> Unit,
-    onRoleClick: () -> Unit,
+    onAccountKeyClick: () -> Unit,
     onLiquidSettingsClick: () -> Unit,
     onThemeCycle: () -> Unit,
     modifier: Modifier = Modifier
@@ -153,11 +152,16 @@ fun TopStatusBar(
                 effects = {
                     vibrancy()
                     blur((config.blurDp * 0.8f).dp.toPx())
-                    lens((config.refractionDp * 0.45f).dp.toPx(), (config.refractionDp * 0.9f).dp.toPx())
+                    lens(
+                        refractionHeight = (config.refractionDp * 0.45f).dp.toPx(),
+                        refractionAmount = (config.refractionDp * 0.9f).dp.toPx(),
+                        depthEffect = true,
+                        chromaticAberration = true
+                    )
                 },
                 highlight = { Highlight.Default },
                 shadow = { Shadow(radius = 6.dp, color = palette.accentShadow.copy(alpha = 0.2f)) },
-                onDrawSurface = { drawRect(palette.glassBg.copy(alpha = if (palette.isDark) 0.65f else 0.58f)) }
+                onDrawSurface = { drawRect(palette.glassBg.copy(alpha = if (palette.isDark) 0.65f else 0.54f)) }
             )
         } else {
             this.background(palette.glassBg, shape)
@@ -175,9 +179,9 @@ fun TopStatusBar(
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Master Key Pill
+            // 6-Digit Access ID Pill
             Surface(
-                onClick = onMasterKeyClick,
+                onClick = onAccountKeyClick,
                 shape = RoundedCornerShape(16.dp),
                 color = Color.Transparent,
                 border = BorderStroke(1.dp, palette.glassBorder),
@@ -192,12 +196,12 @@ fun TopStatusBar(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Key,
-                        contentDescription = "Master Key",
+                        contentDescription = "Access ID",
                         tint = palette.accent,
                         modifier = Modifier.size(15.dp)
                     )
                     Text(
-                        text = masterId,
+                        text = assignedCode.ifBlank { "------" },
                         fontFamily = JetBrainsMonoFontFamily,
                         fontWeight = FontWeight.Bold,
                         fontSize = 12.sp,
@@ -207,9 +211,9 @@ fun TopStatusBar(
                 }
             }
 
-            // Active End / Role Pill (Principal / Teacher / Student)
+            // Locked End / Role Pill (Principal / Teacher / Student)
             Surface(
-                onClick = onRoleClick,
+                onClick = onAccountKeyClick,
                 shape = RoundedCornerShape(16.dp),
                 color = Color.Transparent,
                 border = BorderStroke(1.dp, palette.accent.copy(alpha = 0.4f)),
@@ -281,12 +285,11 @@ fun TopStatusBar(
             val (icon, label, tint) = when (syncStatus) {
                 SyncStatus.CONNECTING -> Triple(Icons.Rounded.CloudSync, "Sync", palette.textMuted)
                 SyncStatus.SYNCED -> Triple(Icons.Rounded.CloudDone, "Live", EmeraldSolid)
-                SyncStatus.OFFLINE -> Triple(Icons.Rounded.Smartphone, "Local", palette.accent)
                 SyncStatus.ERROR -> Triple(Icons.Rounded.CloudOff, "Err", RoseSolid)
             }
 
             Surface(
-                onClick = onMasterKeyClick,
+                onClick = onAccountKeyClick,
                 shape = RoundedCornerShape(16.dp),
                 color = Color.Transparent,
                 border = BorderStroke(1.dp, palette.glassBorder),

@@ -9,12 +9,22 @@ service cloud.firestore {
       return request.auth != null;
     }
 
+    function callerEmail() {
+      return request.auth != null && request.auth.token.email != null
+        ? request.auth.token.email.lower()
+        : "";
+    }
+
+    function isPrincipalAuth() {
+      return isSignedIn() && callerEmail() == 'hellmrbreakerhb24@gmail.com';
+    }
+
     function isValidId(id) {
       return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
     }
 
-    function isValidMasterKey(id) {
-      return id is string && id.size() == 6 && id.matches('^[A-Z0-9]{6}$');
+    function isValidSixDigitCode(code) {
+      return code is string && code.size() == 6 && code.matches('^[0-9]{6}$');
     }
 
     function incoming() {
@@ -25,25 +35,87 @@ service cloud.firestore {
       return resource.data;
     }
 
-    function isValidUidList(listVal, ownerId) {
-      return listVal is list &&
-             listVal.size() >= 1 &&
-             listVal.size() <= 20 &&
-             ownerId in listVal &&
-             listVal[0] is string;
+    function hasUserDoc() {
+      return isSignedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid));
     }
 
-    function isValidPendingStatus(status) {
-      return status in ['none', 'pending', 'approved', 'rejected'];
+    function callerAssignedCode() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.assignedCode;
+    }
+
+    function callerActiveSchool() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.activeMasterId;
+    }
+
+    function hasActiveGrantFor(code, schoolCode) {
+      return isValidSixDigitCode(code) &&
+             exists(/databases/$(database)/documents/accessGrants/$(code)) &&
+             get(/databases/$(database)/documents/accessGrants/$(code)).data.schoolCode == schoolCode &&
+             get(/databases/$(database)/documents/accessGrants/$(code)).data.email == callerEmail() &&
+             get(/databases/$(database)/documents/accessGrants/$(code)).data.revoked == false;
+    }
+
+    function callerGrantRole(code) {
+      return get(/databases/$(database)/documents/accessGrants/$(code)).data.role;
+    }
+
+    function isAuthorizedSchoolMember(schoolCode) {
+      return isPrincipalAuth() || (
+        hasUserDoc() &&
+        callerActiveSchool() == schoolCode &&
+        hasActiveGrantFor(callerAssignedCode(), schoolCode)
+      );
+    }
+
+    function isAuthorizedStaff(schoolCode) {
+      return isPrincipalAuth() || (
+        isAuthorizedSchoolMember(schoolCode) &&
+        callerGrantRole(callerAssignedCode()) in ['principal', 'teacher']
+      );
+    }
+
+    function isActiveTeacherFor(schoolCode) {
+      return isAuthorizedSchoolMember(schoolCode) &&
+             callerGrantRole(callerAssignedCode()) == 'teacher';
     }
 
     function isValidUserAccount(data) {
       return data.userId is string && isValidId(data.userId) &&
-             data.activeMasterId is string && isValidMasterKey(data.activeMasterId) &&
+             data.activeMasterId is string && isValidSixDigitCode(data.activeMasterId) &&
+             data.assignedCode is string && isValidSixDigitCode(data.assignedCode) &&
              data.deviceId is string && data.deviceId.size() >= 3 && data.deviceId.size() <= 40 &&
              data.role in ['principal', 'teacher', 'student'] &&
              data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
-             data.email is string && data.email.size() <= 160 &&
+             data.email is string && data.email == callerEmail() &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function userMatchesVerifiedGrant(data) {
+      return (isPrincipalAuth() &&
+              data.role == 'principal' &&
+              data.assignedCode == data.activeMasterId) ||
+             (isValidSixDigitCode(data.assignedCode) &&
+              exists(/databases/$(database)/documents/accessGrants/$(data.assignedCode)) &&
+              get(/databases/$(database)/documents/accessGrants/$(data.assignedCode)).data.schoolCode == data.activeMasterId &&
+              get(/databases/$(database)/documents/accessGrants/$(data.assignedCode)).data.email == callerEmail() &&
+              get(/databases/$(database)/documents/accessGrants/$(data.assignedCode)).data.role == data.role &&
+              get(/databases/$(database)/documents/accessGrants/$(data.assignedCode)).data.revoked == false);
+    }
+
+    function isValidAccessGrant(data, code) {
+      return data.code is string && data.code == code &&
+             data.schoolCode is string && isValidSixDigitCode(data.schoolCode) &&
+             data.email is string && data.email.size() >= 3 && data.email.size() <= 160 &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
+             data.role in ['principal', 'teacher', 'student'] &&
+             data.rollNo is string && data.rollNo.size() <= 20 &&
+             data.classId is string && data.classId.size() <= 128 &&
+             data.className is string && data.className.size() <= 100 &&
+             data.issuedByUid is string && isValidId(data.issuedByUid) &&
+             data.issuedByEmail is string && data.issuedByEmail.size() >= 3 && data.issuedByEmail.size() <= 160 &&
+             data.boundUid is string && data.boundUid.size() <= 128 &&
+             data.revoked is bool &&
              data.createdAt is timestamp && data.createdAt <= request.time &&
              data.updatedAt is timestamp && data.updatedAt <= request.time;
     }
@@ -51,10 +123,7 @@ service cloud.firestore {
     function isValidMasterProfile(data, expectedMasterId) {
       return data.masterId is string && data.masterId == expectedMasterId &&
              data.ownerId is string && isValidId(data.ownerId) &&
-             isValidUidList(data.approvedUids, data.ownerId) &&
-             isValidPendingStatus(data.pendingStatus) &&
-             (!('pendingRequesterUid' in data) || (data.pendingRequesterUid is string && data.pendingRequesterUid.size() <= 128)) &&
-             (!('pendingDeviceLabel' in data) || (data.pendingDeviceLabel is string && data.pendingDeviceLabel.size() <= 40)) &&
+             data.ownerEmail is string && data.ownerEmail == callerEmail() &&
              data.createdAt is timestamp && data.createdAt <= request.time &&
              data.updatedAt is timestamp && data.updatedAt <= request.time;
     }
@@ -62,11 +131,27 @@ service cloud.firestore {
     function isValidClassRoom(data, expectedMasterId) {
       return data.masterId is string && data.masterId == expectedMasterId &&
              data.ownerId is string && isValidId(data.ownerId) &&
-             isValidUidList(data.memberUids, data.ownerId) &&
              data.name is string && data.name.size() >= 1 && data.name.size() <= 100 &&
              data.sortOrder is int &&
              data.students is list && data.students.size() <= 250 &&
              data.attendance is map &&
+             (!('teacherUid' in data) || (data.teacherUid is string && data.teacherUid.size() <= 128)) &&
+             (!('teacherName' in data) || (data.teacherName is string && data.teacherName.size() <= 80)) &&
+             (!('teacherEmail' in data) || (data.teacherEmail is string && data.teacherEmail.size() <= 160)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidTeacherAttendance(data, expectedMasterId) {
+      return data.masterId is string && data.masterId == expectedMasterId &&
+             data.ownerId is string && isValidId(data.ownerId) &&
+             data.teacherUid is string && isValidId(data.teacherUid) &&
+             data.teacherName is string && data.teacherName.size() >= 1 && data.teacherName.size() <= 80 &&
+             data.teacherEmail is string && data.teacherEmail.size() >= 3 && data.teacherEmail.size() <= 160 &&
+             data.teacherCode is string && isValidSixDigitCode(data.teacherCode) &&
+             data.isoDate is string && data.isoDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') &&
+             data.status in ['Present', 'Late', 'Absent', 'On Leave'] &&
+             data.note is string && data.note.size() <= 300 &&
              data.createdAt is timestamp && data.createdAt <= request.time &&
              data.updatedAt is timestamp && data.updatedAt <= request.time;
     }
@@ -74,7 +159,6 @@ service cloud.firestore {
     function isValidNotice(data, expectedMasterId) {
       return data.masterId is string && data.masterId == expectedMasterId &&
              data.ownerId is string && isValidId(data.ownerId) &&
-             isValidUidList(data.memberUids, data.ownerId) &&
              data.authorUid is string && isValidId(data.authorUid) &&
              data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 80 &&
              data.authorRole in ['principal', 'teacher'] &&
@@ -89,7 +173,6 @@ service cloud.firestore {
     function isValidComplaint(data, expectedMasterId) {
       return data.masterId is string && data.masterId == expectedMasterId &&
              data.ownerId is string && isValidId(data.ownerId) &&
-             isValidUidList(data.memberUids, data.ownerId) &&
              data.senderUid is string && isValidId(data.senderUid) &&
              data.senderName is string && data.senderName.size() >= 1 && data.senderName.size() <= 80 &&
              data.senderRole in ['teacher', 'student', 'principal'] &&
@@ -105,7 +188,7 @@ service cloud.firestore {
              data.updatedAt is timestamp && data.updatedAt <= request.time;
     }
 
-    // --- 1. USER ACCOUNTS (Private to Owner) ---
+    // --- 1. USER ACCOUNTS (Private + Verified against AccessGrant) ---
     match /users/{userId} {
       allow get: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
       allow list: if isSignedIn() && request.auth.uid == userId;
@@ -114,148 +197,219 @@ service cloud.firestore {
                        isValidId(userId) &&
                        request.auth.uid == userId &&
                        isValidUserAccount(incoming()) &&
+                       userMatchesVerifiedGrant(incoming()) &&
                        incoming().userId == request.auth.uid &&
-                       incoming().keys().hasAll(['userId', 'activeMasterId', 'deviceId', 'role', 'displayName', 'email', 'createdAt', 'updatedAt']) &&
-                       incoming().keys().hasOnly(['userId', 'activeMasterId', 'deviceId', 'role', 'displayName', 'email', 'createdAt', 'updatedAt']);
+                       incoming().keys().hasAll(['userId', 'activeMasterId', 'assignedCode', 'deviceId', 'role', 'displayName', 'email', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'activeMasterId', 'assignedCode', 'deviceId', 'role', 'displayName', 'email', 'createdAt', 'updatedAt']);
 
       allow update: if isSignedIn() &&
                        isValidId(userId) &&
                        request.auth.uid == userId &&
                        isValidUserAccount(incoming()) &&
+                       userMatchesVerifiedGrant(incoming()) &&
                        incoming().userId == existing().userId &&
                        incoming().createdAt == existing().createdAt &&
-                       incoming().diff(existing()).affectedKeys().hasOnly(['activeMasterId', 'deviceId', 'role', 'displayName', 'email', 'updatedAt']);
+                       incoming().diff(existing()).affectedKeys().hasOnly(['activeMasterId', 'assignedCode', 'deviceId', 'role', 'displayName', 'email', 'updatedAt']);
 
       allow delete: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
     }
 
-    // --- 2. MASTER PROFILES (Sync Metadata & Pairing Approval) ---
-    match /masterProfiles/{masterId} {
-      allow get: if isSignedIn() && isValidMasterKey(masterId);
-      allow list: if isSignedIn() && request.auth.uid in resource.data.approvedUids;
+    // --- 2. ACCESS GRANTS (1 Email = 1 6-Digit Code + Principal Revocation) ---
+    match /accessGrants/{code} {
+      allow get: if isSignedIn() && isValidSixDigitCode(code) && (
+        isPrincipalAuth() ||
+        (resource != null && (resource.data.email == callerEmail() || resource.data.issuedByEmail == callerEmail()))
+      );
+
+      allow list: if isSignedIn() && (
+        isPrincipalAuth() ||
+        resource.data.email == callerEmail() ||
+        resource.data.issuedByEmail == callerEmail()
+      );
 
       allow create: if isSignedIn() &&
-                       isValidMasterKey(masterId) &&
-                       isValidMasterProfile(incoming(), masterId) &&
-                       incoming().ownerId == request.auth.uid &&
-                       request.auth.uid in incoming().approvedUids &&
-                       incoming().keys().hasAll(['masterId', 'ownerId', 'approvedUids', 'pendingStatus', 'createdAt', 'updatedAt']) &&
-                       incoming().keys().hasOnly(['masterId', 'ownerId', 'approvedUids', 'pendingRequesterUid', 'pendingDeviceLabel', 'pendingStatus', 'createdAt', 'updatedAt']);
-
-      allow update: if isSignedIn() &&
-                       isValidMasterKey(masterId) &&
-                       isValidMasterProfile(incoming(), masterId) &&
-                       incoming().masterId == existing().masterId &&
-                       incoming().ownerId == existing().ownerId &&
-                       incoming().createdAt == existing().createdAt && (
-                         (request.auth.uid in existing().approvedUids &&
-                          incoming().diff(existing()).affectedKeys().hasOnly(['approvedUids', 'pendingRequesterUid', 'pendingDeviceLabel', 'pendingStatus', 'updatedAt'])) ||
-                         (!(request.auth.uid in existing().approvedUids) &&
-                          incoming().pendingRequesterUid == request.auth.uid &&
-                          incoming().pendingStatus == 'pending' &&
-                          incoming().diff(existing()).affectedKeys().hasOnly(['pendingRequesterUid', 'pendingDeviceLabel', 'pendingStatus', 'updatedAt']))
+                       isValidSixDigitCode(code) &&
+                       isValidAccessGrant(incoming(), code) &&
+                       incoming().issuedByUid == request.auth.uid &&
+                       incoming().issuedByEmail == callerEmail() &&
+                       incoming().revoked == false &&
+                       incoming().keys().hasAll(['code', 'schoolCode', 'email', 'displayName', 'role', 'rollNo', 'classId', 'className', 'issuedByUid', 'issuedByEmail', 'boundUid', 'revoked', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['code', 'schoolCode', 'email', 'displayName', 'role', 'rollNo', 'classId', 'className', 'issuedByUid', 'issuedByEmail', 'boundUid', 'revoked', 'createdAt', 'updatedAt']) && (
+                         isPrincipalAuth() ||
+                         (isActiveTeacherFor(incoming().schoolCode) && incoming().role == 'student')
                        );
 
-      allow delete: if isSignedIn() && isValidMasterKey(masterId) && existing().ownerId == request.auth.uid;
+      allow update: if isSignedIn() &&
+                       isValidSixDigitCode(code) &&
+                       isValidAccessGrant(incoming(), code) &&
+                       incoming().code == existing().code &&
+                       incoming().schoolCode == existing().schoolCode &&
+                       incoming().email == existing().email &&
+                       incoming().createdAt == existing().createdAt && (
+                         (isPrincipalAuth() &&
+                          incoming().diff(existing()).affectedKeys().hasOnly(['revoked', 'displayName', 'rollNo', 'classId', 'className', 'boundUid', 'updatedAt'])) ||
+                         (existing().email == callerEmail() &&
+                          existing().revoked == false &&
+                          incoming().revoked == false &&
+                          incoming().boundUid == request.auth.uid &&
+                          incoming().diff(existing()).affectedKeys().hasOnly(['boundUid', 'updatedAt'])) ||
+                         (isActiveTeacherFor(existing().schoolCode) &&
+                          existing().role == 'student' &&
+                          existing().issuedByEmail == callerEmail() &&
+                          existing().revoked == false &&
+                          incoming().revoked == false &&
+                          incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'rollNo', 'classId', 'className', 'updatedAt']))
+                       );
 
-      // --- 3. CLASSES SUBCOLLECTION ---
+      allow delete: if isPrincipalAuth() && isValidSixDigitCode(code);
+    }
+
+    // --- 3. MASTER PROFILES (School Root Owned by Hardcoded Principal) ---
+    match /masterProfiles/{masterId} {
+      allow get: if isSignedIn() && isValidSixDigitCode(masterId);
+      allow list: if isPrincipalAuth();
+
+      allow create: if isPrincipalAuth() &&
+                       isValidSixDigitCode(masterId) &&
+                       isValidMasterProfile(incoming(), masterId) &&
+                       incoming().ownerId == request.auth.uid &&
+                       incoming().keys().hasAll(['masterId', 'ownerId', 'ownerEmail', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['masterId', 'ownerId', 'ownerEmail', 'createdAt', 'updatedAt']);
+
+      allow update: if isPrincipalAuth() &&
+                       isValidSixDigitCode(masterId) &&
+                       isValidMasterProfile(incoming(), masterId) &&
+                       incoming().masterId == existing().masterId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['ownerId', 'updatedAt']);
+
+      allow delete: if isPrincipalAuth() && isValidSixDigitCode(masterId);
+
+      // --- 4. CLASSES SUBCOLLECTION (Class Teachers Write, Principal + Verified Members Read) ---
       match /classes/{classId} {
-        allow get: if isSignedIn() && isValidMasterKey(masterId) && isValidId(classId) &&
-                      resource != null && request.auth.uid in existing().memberUids;
+        allow get: if isValidSixDigitCode(masterId) && isValidId(classId) && isAuthorizedSchoolMember(masterId);
+        allow list: if isValidSixDigitCode(masterId) && isAuthorizedSchoolMember(masterId);
 
-        allow list: if isSignedIn() && isValidMasterKey(masterId) &&
-                       request.auth.uid in resource.data.memberUids;
-
-        allow create: if isSignedIn() &&
-                         isValidMasterKey(masterId) &&
+        allow create: if isValidSixDigitCode(masterId) &&
                          isValidId(classId) &&
+                         isActiveTeacherFor(masterId) &&
                          isValidClassRoom(incoming(), masterId) &&
-                         request.auth.uid in incoming().memberUids &&
-                         incoming().keys().hasAll(['masterId', 'ownerId', 'memberUids', 'name', 'sortOrder', 'students', 'attendance', 'createdAt', 'updatedAt']) &&
-                         incoming().keys().hasOnly(['masterId', 'ownerId', 'memberUids', 'name', 'sortOrder', 'students', 'attendance', 'createdAt', 'updatedAt']) &&
-                         exists(/databases/$(database)/documents/masterProfiles/$(masterId)) &&
-                         request.auth.uid in get(/databases/$(database)/documents/masterProfiles/$(masterId)).data.approvedUids;
+                         incoming().keys().hasAll(['masterId', 'ownerId', 'name', 'sortOrder', 'students', 'attendance', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['masterId', 'ownerId', 'teacherUid', 'teacherName', 'teacherEmail', 'name', 'sortOrder', 'students', 'attendance', 'createdAt', 'updatedAt']);
 
-        allow update: if isSignedIn() &&
-                         isValidMasterKey(masterId) &&
+        allow update: if isValidSixDigitCode(masterId) &&
                          isValidId(classId) &&
+                         isActiveTeacherFor(masterId) &&
                          isValidClassRoom(incoming(), masterId) &&
-                         request.auth.uid in existing().memberUids &&
                          incoming().masterId == existing().masterId &&
                          incoming().ownerId == existing().ownerId &&
                          incoming().createdAt == existing().createdAt &&
-                         incoming().diff(existing()).affectedKeys().hasOnly(['name', 'sortOrder', 'students', 'attendance', 'memberUids', 'updatedAt']);
+                         incoming().diff(existing()).affectedKeys().hasOnly(['name', 'sortOrder', 'students', 'attendance', 'teacherUid', 'teacherName', 'teacherEmail', 'updatedAt']);
 
-        allow delete: if isSignedIn() && isValidMasterKey(masterId) && isValidId(classId) &&
-                         request.auth.uid in existing().memberUids;
+        allow delete: if isValidSixDigitCode(masterId) &&
+                         isValidId(classId) &&
+                         (isActiveTeacherFor(masterId) || isPrincipalAuth());
       }
 
-      // --- 4. NOTICES SUBCOLLECTION (Visible to Principal, Teacher, Student) ---
+      // --- 4B. TEACHER SELF-ATTENDANCE SUBCOLLECTION (Teachers Mark Own -> Principal Reads All) ---
+      match /teacherAttendance/{recordId} {
+        allow get: if isValidSixDigitCode(masterId) && isValidId(recordId) && (
+          isPrincipalAuth() ||
+          (isActiveTeacherFor(masterId) && (resource == null || resource.data.teacherUid == request.auth.uid))
+        );
+        allow list: if isValidSixDigitCode(masterId) && (
+          isPrincipalAuth() ||
+          (isActiveTeacherFor(masterId) && resource.data.teacherUid == request.auth.uid)
+        );
+
+        allow create: if isValidSixDigitCode(masterId) &&
+                         isValidId(recordId) &&
+                         isActiveTeacherFor(masterId) &&
+                         isValidTeacherAttendance(incoming(), masterId) &&
+                         incoming().teacherUid == request.auth.uid &&
+                         incoming().teacherEmail == callerEmail() &&
+                         incoming().keys().hasAll(['masterId', 'ownerId', 'teacherUid', 'teacherName', 'teacherEmail', 'teacherCode', 'isoDate', 'status', 'note', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['masterId', 'ownerId', 'teacherUid', 'teacherName', 'teacherEmail', 'teacherCode', 'isoDate', 'status', 'note', 'createdAt', 'updatedAt']);
+
+        allow update: if isValidSixDigitCode(masterId) &&
+                         isValidId(recordId) &&
+                         isActiveTeacherFor(masterId) &&
+                         existing().teacherUid == request.auth.uid &&
+                         isValidTeacherAttendance(incoming(), masterId) &&
+                         incoming().masterId == existing().masterId &&
+                         incoming().ownerId == existing().ownerId &&
+                         incoming().teacherUid == existing().teacherUid &&
+                         incoming().teacherEmail == existing().teacherEmail &&
+                         incoming().teacherCode == existing().teacherCode &&
+                         incoming().isoDate == existing().isoDate &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['status', 'note', 'teacherName', 'updatedAt']);
+
+        allow delete: if isValidSixDigitCode(masterId) && isValidId(recordId) && isPrincipalAuth();
+      }
+
+      // --- 5. NOTICES SUBCOLLECTION (Principal & Teacher Issue, All Active Members Read) ---
       match /notices/{noticeId} {
-        allow get: if isSignedIn() && isValidMasterKey(masterId) && isValidId(noticeId) &&
-                      resource != null && request.auth.uid in existing().memberUids;
+        allow get: if isValidSixDigitCode(masterId) && isValidId(noticeId) && isAuthorizedSchoolMember(masterId);
+        allow list: if isValidSixDigitCode(masterId) && isAuthorizedSchoolMember(masterId);
 
-        allow list: if isSignedIn() && isValidMasterKey(masterId) &&
-                       request.auth.uid in resource.data.memberUids;
-
-        allow create: if isSignedIn() &&
-                         isValidMasterKey(masterId) &&
+        allow create: if isValidSixDigitCode(masterId) &&
                          isValidId(noticeId) &&
+                         isAuthorizedStaff(masterId) &&
                          isValidNotice(incoming(), masterId) &&
-                         request.auth.uid in incoming().memberUids &&
                          incoming().authorUid == request.auth.uid &&
-                         incoming().keys().hasAll(['masterId', 'ownerId', 'memberUids', 'authorUid', 'authorName', 'authorRole', 'title', 'body', 'category', 'pinned', 'createdAt', 'updatedAt']) &&
-                         incoming().keys().hasOnly(['masterId', 'ownerId', 'memberUids', 'authorUid', 'authorName', 'authorRole', 'title', 'body', 'category', 'pinned', 'createdAt', 'updatedAt']) &&
-                         exists(/databases/$(database)/documents/masterProfiles/$(masterId)) &&
-                         request.auth.uid in get(/databases/$(database)/documents/masterProfiles/$(masterId)).data.approvedUids;
+                         incoming().keys().hasAll(['masterId', 'ownerId', 'authorUid', 'authorName', 'authorRole', 'title', 'body', 'category', 'pinned', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['masterId', 'ownerId', 'authorUid', 'authorName', 'authorRole', 'title', 'body', 'category', 'pinned', 'createdAt', 'updatedAt']);
 
-        allow update: if isSignedIn() &&
-                         isValidMasterKey(masterId) &&
+        allow update: if isValidSixDigitCode(masterId) &&
                          isValidId(noticeId) &&
+                         isAuthorizedStaff(masterId) &&
                          isValidNotice(incoming(), masterId) &&
-                         request.auth.uid in existing().memberUids &&
                          incoming().masterId == existing().masterId &&
                          incoming().ownerId == existing().ownerId &&
                          incoming().authorUid == existing().authorUid &&
                          incoming().createdAt == existing().createdAt &&
-                         incoming().diff(existing()).affectedKeys().hasOnly(['title', 'body', 'category', 'pinned', 'memberUids', 'updatedAt']);
+                         incoming().diff(existing()).affectedKeys().hasOnly(['title', 'body', 'category', 'pinned', 'updatedAt']);
 
-        allow delete: if isSignedIn() && isValidMasterKey(masterId) && isValidId(noticeId) &&
-                         request.auth.uid in existing().memberUids;
+        allow delete: if isValidSixDigitCode(masterId) &&
+                         isValidId(noticeId) &&
+                         (isPrincipalAuth() || (isActiveTeacherFor(masterId) && existing().authorUid == request.auth.uid));
       }
 
-      // --- 5. COMPLAINTS SUBCOLLECTION (Direct to Principal) ---
+      // --- 6. COMPLAINTS SUBCOLLECTION (Teacher/Student Submit -> Principal Responds) ---
       match /complaints/{complaintId} {
-        allow get: if isSignedIn() && isValidMasterKey(masterId) && isValidId(complaintId) &&
-                      resource != null && request.auth.uid in existing().memberUids;
+        allow get: if isValidSixDigitCode(masterId) && isValidId(complaintId) && (
+          isPrincipalAuth() ||
+          (isAuthorizedSchoolMember(masterId) && existing().senderUid == request.auth.uid)
+        );
 
-        allow list: if isSignedIn() && isValidMasterKey(masterId) &&
-                       request.auth.uid in resource.data.memberUids;
+        allow list: if isValidSixDigitCode(masterId) && (
+          isPrincipalAuth() ||
+          (isAuthorizedSchoolMember(masterId) && resource.data.senderUid == request.auth.uid)
+        );
 
-        allow create: if isSignedIn() &&
-                         isValidMasterKey(masterId) &&
+        allow create: if isValidSixDigitCode(masterId) &&
                          isValidId(complaintId) &&
+                         isAuthorizedSchoolMember(masterId) &&
                          isValidComplaint(incoming(), masterId) &&
-                         request.auth.uid in incoming().memberUids &&
                          incoming().senderUid == request.auth.uid &&
-                         incoming().keys().hasAll(['masterId', 'ownerId', 'memberUids', 'senderUid', 'senderName', 'senderRole', 'category', 'subject', 'description', 'urgency', 'anonymous', 'status', 'principalReply', 'createdAt', 'updatedAt']) &&
-                         incoming().keys().hasOnly(['masterId', 'ownerId', 'memberUids', 'senderUid', 'senderName', 'senderRole', 'category', 'subject', 'description', 'urgency', 'anonymous', 'status', 'principalReply', 'repliedAt', 'createdAt', 'updatedAt']) &&
-                         exists(/databases/$(database)/documents/masterProfiles/$(masterId)) &&
-                         request.auth.uid in get(/databases/$(database)/documents/masterProfiles/$(masterId)).data.approvedUids;
+                         incoming().keys().hasAll(['masterId', 'ownerId', 'senderUid', 'senderName', 'senderRole', 'category', 'subject', 'description', 'urgency', 'anonymous', 'status', 'principalReply', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['masterId', 'ownerId', 'senderUid', 'senderName', 'senderRole', 'category', 'subject', 'description', 'urgency', 'anonymous', 'status', 'principalReply', 'repliedAt', 'createdAt', 'updatedAt']);
 
-        allow update: if isSignedIn() &&
-                         isValidMasterKey(masterId) &&
+        allow update: if isValidSixDigitCode(masterId) &&
                          isValidId(complaintId) &&
+                         isPrincipalAuth() &&
                          isValidComplaint(incoming(), masterId) &&
-                         request.auth.uid in existing().memberUids &&
                          incoming().masterId == existing().masterId &&
                          incoming().ownerId == existing().ownerId &&
                          incoming().senderUid == existing().senderUid &&
                          incoming().createdAt == existing().createdAt &&
-                         incoming().diff(existing()).affectedKeys().hasOnly(['status', 'principalReply', 'repliedAt', 'memberUids', 'updatedAt']);
+                         incoming().diff(existing()).affectedKeys().hasOnly(['status', 'principalReply', 'repliedAt', 'updatedAt']);
 
-        allow delete: if isSignedIn() && isValidMasterKey(masterId) && isValidId(complaintId) &&
-                         request.auth.uid in existing().memberUids;
+        allow delete: if isValidSixDigitCode(masterId) && isValidId(complaintId) && (
+          isPrincipalAuth() ||
+          (isAuthorizedSchoolMember(masterId) && existing().senderUid == request.auth.uid)
+        );
       }
     }
   }

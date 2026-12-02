@@ -37,6 +37,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.model.ClassRoom
+import com.example.model.TeacherAttendanceRecord
+import com.example.model.TeacherAttendanceStatus
 import com.example.model.UserRole
 import com.example.model.daysInMonth
 import com.example.model.todayIsoDate
@@ -70,17 +72,23 @@ private val SEASONAL_MONTHS = listOf(
 fun AttendanceCalendarScreen(
     classRoom: ClassRoom,
     activeRole: UserRole,
+    currentUserId: String,
+    teacherAttendance: List<TeacherAttendanceRecord>,
     currentMonth: Int,
     currentYear: Int,
     onChangeMonth: (Int) -> Unit,
     onSelectDate: (String) -> Unit,
+    onSubmitTeacherAttendance: (TeacherAttendanceStatus, String) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val canEdit = activeRole == UserRole.PRINCIPAL || activeRole == UserRole.TEACHER
+    val canEdit = activeRole == UserRole.TEACHER
     val palette = LocalGlassPalette.current
     val totalDays = daysInMonth(currentYear, currentMonth)
     val todayStr = todayIsoDate()
     val days = (1..totalDays).toList()
+    val myTodayTeacherAtt = teacherAttendance.firstOrNull {
+        it.isoDate == todayStr && it.teacherUid == currentUserId
+    }
 
     LazyColumn(
         modifier = modifier.fillMaxSize(),
@@ -95,6 +103,15 @@ fun AttendanceCalendarScreen(
                 color = palette.textPrimary,
                 modifier = Modifier.padding(top = 4.dp)
             )
+        }
+
+        if (activeRole == UserRole.TEACHER) {
+            item {
+                TeacherSelfAttendanceCard(
+                    todayRecord = myTodayTeacherAtt,
+                    onSubmitTeacherAttendance = onSubmitTeacherAttendance
+                )
+            }
         }
 
         item {

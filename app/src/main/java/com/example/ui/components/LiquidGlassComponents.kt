@@ -1,15 +1,8 @@
 package com.example.ui.components
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -24,26 +17,22 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -53,21 +42,15 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.example.model.LiquidGlassConfig
-import com.example.model.PortalTab
 import com.example.ui.theme.EmeraldSolid
 import com.example.ui.theme.LocalGlassPalette
 import com.example.ui.theme.PurpleGradientEnd
@@ -84,17 +67,8 @@ val LocalMeshBackdrop = compositionLocalOf<Backdrop?> { null }
 val LocalContentBackdrop = compositionLocalOf<Backdrop?> { null }
 val LocalGlassConfig = compositionLocalOf { LiquidGlassConfig() }
 
-data class LiquidTabSpec(
-    val tab: PortalTab,
-    val label: String,
-    val icon: ImageVector,
-    val selected: Boolean,
-    val testTag: String,
-    val badgeCount: Int = 0
-)
-
 /**
- * Liquid glass card powered by Kyant0 AndroidLiquidGlass (Backdrop) drawBackdrop + lens + blur + vibrancy.
+ * Liquid glass card powered by Kyant0 AndroidLiquidGlass drawBackdrop + vibrancy + blur + lens.
  */
 @Composable
 fun LiquidGlassCard(
@@ -135,7 +109,9 @@ fun LiquidGlassCard(
                         blur(config.blurDp.dp.toPx())
                         lens(
                             refractionHeight = (config.refractionDp * 0.6f).dp.toPx(),
-                            refractionAmount = config.refractionDp.dp.toPx()
+                            refractionAmount = config.refractionDp.dp.toPx(),
+                            depthEffect = true,
+                            chromaticAberration = false
                         )
                     },
                     highlight = { Highlight.Default },
@@ -149,13 +125,6 @@ fun LiquidGlassCard(
             }
         )
         .clip(shape)
-        .then(
-            if (borderColor != null) {
-                Modifier.background(Color.Transparent, shape)
-            } else {
-                Modifier
-            }
-        )
         .then(
             if (onClick != null) {
                 Modifier.clickable(
@@ -179,7 +148,7 @@ fun LiquidGlassCard(
 }
 
 /**
- * Interactive Liquid Glass Button modeled after Kyant0/AndroidLiquidGlass LiquidButton.
+ * Interactive Liquid Glass Button modeled after Kyant0/AndroidLiquidGlass LiquidButton with InteractiveHighlight + chromatic lens.
  */
 @Composable
 fun LiquidButton(
@@ -194,7 +163,9 @@ fun LiquidButton(
     val palette = LocalGlassPalette.current
     val meshBackdrop = LocalMeshBackdrop.current
     val config = LocalGlassConfig.current
+    val scope = rememberCoroutineScope()
 
+    val highlight = remember(scope) { InteractiveHighlight(scope, Color.White) }
     val interactionSource = remember { MutableInteractionSource() }
     val pressed by interactionSource.collectIsPressedAsState()
     val scale by animateFloatAsState(
@@ -218,7 +189,9 @@ fun LiquidButton(
                 blur((config.blurDp * 0.7f).dp.toPx())
                 lens(
                     refractionHeight = (config.refractionDp * 0.65f).dp.toPx(),
-                    refractionAmount = (config.refractionDp * 1.15f).dp.toPx()
+                    refractionAmount = (config.refractionDp * 1.15f).dp.toPx(),
+                    depthEffect = true,
+                    chromaticAberration = true
                 )
             },
             highlight = { Highlight.Default },
@@ -226,9 +199,9 @@ fun LiquidButton(
             onDrawSurface = {
                 val alpha = when {
                     !enabled -> 0.35f
-                    isAccent -> 0.85f
-                    palette.isDark -> 0.65f
-                    else -> 0.62f
+                    isAccent -> 0.84f
+                    palette.isDark -> 0.62f
+                    else -> 0.58f
                 }
                 drawRect(effectiveTint.copy(alpha = alpha))
             }
@@ -246,6 +219,8 @@ fun LiquidButton(
             }
             .then(backdropMod)
             .clip(shape)
+            .then(if (enabled) highlight.modifier else Modifier)
+            .then(highlight.drawModifier)
             .clickable(
                 enabled = enabled,
                 interactionSource = interactionSource,
@@ -261,7 +236,7 @@ fun LiquidButton(
 }
 
 /**
- * Liquid Glass Toggle modeled after Kyant0/AndroidLiquidGlass LiquidToggle with sliding lens thumb.
+ * Liquid Glass Toggle modeled after Kyant0/AndroidLiquidGlass LiquidToggle with sliding refractive lens thumb.
  */
 @Composable
 fun LiquidToggle(
@@ -279,7 +254,7 @@ fun LiquidToggle(
     )
     var pressed by remember { mutableStateOf(false) }
     val thumbScale by animateFloatAsState(
-        targetValue = if (pressed) 1.12f else 1f,
+        targetValue = if (pressed) 1.15f else 1f,
         animationSpec = spring(dampingRatio = 0.6f, stiffness = Spring.StiffnessMedium),
         label = "thumbScale"
     )
@@ -326,11 +301,16 @@ fun LiquidToggle(
                     shape = { thumbShape },
                     effects = {
                         vibrancy()
-                        lens(8f.dp.toPx(), 16f.dp.toPx())
+                        lens(
+                            refractionHeight = 8f.dp.toPx(),
+                            refractionAmount = 16f.dp.toPx(),
+                            depthEffect = true,
+                            chromaticAberration = true
+                        )
                     },
                     highlight = { Highlight.Default },
                     shadow = { Shadow(radius = 6.dp, color = Color.Black.copy(alpha = 0.22f)) },
-                    onDrawSurface = { drawRect(Color.White.copy(alpha = if (pressed) 0.72f else 0.94f)) }
+                    onDrawSurface = { drawRect(Color.White.copy(alpha = if (pressed) 0.55f else 0.90f)) }
                 )
             } else {
                 Modifier.background(Color.White, thumbShape)
@@ -424,7 +404,6 @@ fun LiquidSlider(
         val thumbOffsetX = maxTravelDp * rawFraction
         val trackBg = if (palette.isDark) Color(0x26FFFFFF) else Color(0x2464748B)
 
-        // Track
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -445,7 +424,6 @@ fun LiquidSlider(
             )
         }
 
-        // Refractive Lens Thumb
         val thumbShape = CircleShape
         val thumbGlass = if (meshBackdrop != null) {
             Modifier.drawBackdrop(
@@ -453,16 +431,18 @@ fun LiquidSlider(
                 shape = { thumbShape },
                 effects = {
                     vibrancy()
-                    blur(with(density) { if (isDragging) 2.dp.toPx() else 6.dp.toPx() })
+                    blur(with(density) { if (isDragging) 2.dp.toPx() else 5.dp.toPx() })
                     lens(
                         refractionHeight = with(density) { (if (isDragging) 14.dp else 10.dp).toPx() },
-                        refractionAmount = with(density) { (if (isDragging) 28.dp else 18.dp).toPx() }
+                        refractionAmount = with(density) { (if (isDragging) 28.dp else 18.dp).toPx() },
+                        depthEffect = true,
+                        chromaticAberration = true
                     )
                 },
                 highlight = { Highlight.Default },
                 shadow = { Shadow(radius = if (isDragging) 12.dp else 6.dp, color = palette.accentShadow) },
                 onDrawSurface = {
-                    drawRect(Color.White.copy(alpha = if (isDragging) 0.45f else 0.88f))
+                    drawRect(Color.White.copy(alpha = if (isDragging) 0.42f else 0.85f))
                 }
             )
         } else {
@@ -479,150 +459,5 @@ fun LiquidSlider(
                 .size(width = thumbWidthDp, height = thumbHeightDp)
                 .then(thumbGlass)
         )
-    }
-}
-
-/**
- * Floating Liquid Glass Bottom Navigation Bar modeled after Kyant0/AndroidLiquidGlass LiquidBottomTabs.
- * Samples LocalContentBackdrop so scrolling content visibly refracts & blurs beneath the capsule!
- */
-@Composable
-fun LiquidBottomTabs(
-    tabs: List<LiquidTabSpec>,
-    isInlineCollapsed: Boolean,
-    onSelectTab: (PortalTab) -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val palette = LocalGlassPalette.current
-    val contentBackdrop = LocalContentBackdrop.current
-    val config = LocalGlassConfig.current
-
-    val selectedIndex = tabs.indexOfFirst { it.selected }.coerceAtLeast(0)
-    val animatedIndex by animateFloatAsState(
-        targetValue = selectedIndex.toFloat(),
-        animationSpec = spring(dampingRatio = 0.72f, stiffness = Spring.StiffnessMediumLow),
-        label = "liquidTabSlide"
-    )
-
-    val outerShape = RoundedCornerShape(36.dp)
-    val barPadding = if (isInlineCollapsed) 5.dp else 6.dp
-
-    val containerMod = if (contentBackdrop != null) {
-        Modifier.drawBackdrop(
-            backdrop = contentBackdrop,
-            shape = { outerShape },
-            effects = {
-                vibrancy()
-                blur((config.blurDp * 1.15f).dp.toPx())
-                lens(
-                    refractionHeight = (config.refractionDp * 0.8f).dp.toPx(),
-                    refractionAmount = (config.refractionDp * 1.35f).dp.toPx()
-                )
-            },
-            highlight = { Highlight.Default },
-            shadow = { Shadow(radius = 22.dp, color = palette.accentShadow.copy(alpha = 0.35f)) },
-            onDrawSurface = {
-                drawRect(palette.navBgTop.copy(alpha = if (palette.isDark) 0.68f else 0.58f))
-            }
-        )
-    } else {
-        Modifier.background(
-            Brush.verticalGradient(listOf(palette.navBgTop, palette.navBgBottom)),
-            outerShape
-        )
-    }
-
-    Surface(
-        modifier = modifier.fillMaxWidth(),
-        shape = outerShape,
-        color = Color.Transparent,
-        border = BorderStroke(1.dp, palette.navBorder)
-    ) {
-        BoxWithConstraints(
-            modifier = containerMod.padding(barPadding)
-        ) {
-            val count = tabs.size.coerceAtLeast(1)
-            val tabWidth = maxWidth / count
-            val pillHeight by animateDpAsState(
-                targetValue = if (isInlineCollapsed) 44.dp else 54.dp,
-                animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
-                label = "pillHeight"
-            )
-
-            // Sliding Liquid Capsule Indicator behind selected tab
-            Box(
-                modifier = Modifier
-                    .offset(x = tabWidth * animatedIndex)
-                    .width(tabWidth)
-                    .height(pillHeight)
-                    .clip(RoundedCornerShape(30.dp))
-                    .background(
-                        Brush.horizontalGradient(
-                            colors = listOf(palette.accent, palette.accent.copy(alpha = 0.88f))
-                        )
-                    )
-            )
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                tabs.forEach { spec ->
-                    val contentColor by animateColorAsState(
-                        targetValue = if (spec.selected) Color.White else palette.tabIdle,
-                        animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
-                        label = "tabColor"
-                    )
-                    Box(
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(pillHeight)
-                            .clip(RoundedCornerShape(30.dp))
-                            .clickable { onSelectTab(spec.tab) }
-                            .testTag(spec.testTag),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.Center
-                        ) {
-                            Box(contentAlignment = Alignment.TopEnd) {
-                                Icon(
-                                    imageVector = spec.icon,
-                                    contentDescription = spec.label,
-                                    tint = contentColor,
-                                    modifier = Modifier.size(20.dp)
-                                )
-                                if (spec.badgeCount > 0) {
-                                    Box(
-                                        modifier = Modifier
-                                            .offset(x = 6.dp, y = (-3).dp)
-                                            .size(8.dp)
-                                            .clip(CircleShape)
-                                            .background(Color(0xFFF43F5E))
-                                    )
-                                }
-                            }
-                            AnimatedVisibility(
-                                visible = !isInlineCollapsed,
-                                enter = expandVertically(spring(stiffness = Spring.StiffnessMediumLow)) + fadeIn(),
-                                exit = shrinkVertically(spring(stiffness = Spring.StiffnessMediumLow)) + fadeOut()
-                            ) {
-                                Text(
-                                    text = spec.label.uppercase(),
-                                    fontSize = 8.5.sp,
-                                    fontWeight = FontWeight.Black,
-                                    letterSpacing = 0.8.sp,
-                                    color = contentColor,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                    modifier = Modifier.padding(top = 3.dp)
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-        }
     }
 }

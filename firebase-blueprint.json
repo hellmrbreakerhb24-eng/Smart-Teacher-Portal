@@ -2,40 +2,76 @@
   "entities": {
     "MasterProfile": {
       "title": "MasterProfile",
-      "description": "Smart Teacher Master Key profile for multi-device approval and sync.",
+      "description": "School Master Profile owned by the hardcoded Principal email and 6-digit Principal Master Code.",
       "type": "object",
       "properties": {
-        "masterId": { "type": "string", "description": "6-character uppercase Master Key." },
-        "ownerId": { "type": "string", "description": "Creator Firebase Auth UID." },
-        "approvedUids": { "type": "array", "description": "Bounded list of approved UIDs (max 20)." },
-        "pendingRequesterUid": { "type": "string", "description": "UID of device requesting access." },
-        "pendingDeviceLabel": { "type": "string", "description": "Device ID label of requester." },
-        "pendingStatus": {
-          "type": "string",
-          "enum": ["none", "pending", "approved", "rejected"],
-          "description": "Device pairing request status."
-        },
+        "masterId": { "type": "string", "description": "6-digit Principal school code." },
+        "ownerId": { "type": "string", "description": "Principal Firebase Auth UID." },
+        "ownerEmail": { "type": "string", "description": "Hardcoded Principal Gmail." },
         "createdAt": { "type": "string", "format": "date-time" },
         "updatedAt": { "type": "string", "format": "date-time" }
       },
-      "required": ["masterId", "ownerId", "approvedUids", "pendingStatus", "createdAt", "updatedAt"]
+      "required": ["masterId", "ownerId", "ownerEmail", "createdAt", "updatedAt"]
+    },
+    "AccessGrant": {
+      "title": "AccessGrant",
+      "description": "1-Email = 1-6-Digit Code credential issued by Principal (for Teachers) or Teacher (for Students), with Principal revocation control.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "description": "Unique 6-digit numeric ID bound 1:1 to email." },
+        "schoolCode": { "type": "string", "description": "Parent 6-digit Principal school code." },
+        "email": { "type": "string", "description": "Lowercase Gmail address required for login." },
+        "displayName": { "type": "string", "description": "Teacher or Student full name." },
+        "role": { "type": "string", "enum": ["principal", "teacher", "student"] },
+        "rollNo": { "type": "string", "description": "Student roll number (if student)." },
+        "classId": { "type": "string", "description": "Assigned class ID (if student)." },
+        "className": { "type": "string", "description": "Assigned class display name." },
+        "issuedByUid": { "type": "string" },
+        "issuedByEmail": { "type": "string" },
+        "boundUid": { "type": "string", "description": "Firebase Auth UID bound upon first verified Email+Code login." },
+        "revoked": { "type": "boolean", "description": "When true, blocks access immediately across all rules and screens." },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "schoolCode", "email", "displayName", "role", "rollNo", "classId", "className", "issuedByUid", "issuedByEmail", "boundUid", "revoked", "createdAt", "updatedAt"]
     },
     "ClassRoom": {
       "title": "ClassRoom",
-      "description": "Class containing student roster, exam marks, and daily attendance records.",
+      "description": "Class owned by a Class Teacher containing student roster, exam marks, and daily attendance records.",
       "type": "object",
       "properties": {
-        "masterId": { "type": "string", "description": "Parent Master Key ID." },
-        "ownerId": { "type": "string", "description": "Owner Firebase Auth UID." },
-        "memberUids": { "type": "array", "description": "Denormalized approved UIDs (max 20)." },
-        "name": { "type": "string", "description": "Class display name." },
-        "sortOrder": { "type": "integer", "description": "Creation order timestamp." },
-        "students": { "type": "array", "description": "Bounded list of student objects with marks." },
-        "attendance": { "type": "object", "description": "Map of YYYY-MM-DD -> { studentId: Present|Absent|Late }." },
+        "masterId": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "teacherUid": { "type": "string" },
+        "teacherName": { "type": "string" },
+        "teacherEmail": { "type": "string" },
+        "name": { "type": "string" },
+        "sortOrder": { "type": "integer" },
+        "students": { "type": "array" },
+        "attendance": { "type": "object" },
         "createdAt": { "type": "string", "format": "date-time" },
         "updatedAt": { "type": "string", "format": "date-time" }
       },
-      "required": ["masterId", "ownerId", "memberUids", "name", "sortOrder", "students", "attendance", "createdAt", "updatedAt"]
+      "required": ["masterId", "ownerId", "name", "sortOrder", "students", "attendance", "createdAt", "updatedAt"]
+    },
+    "TeacherAttendance": {
+      "title": "TeacherAttendance",
+      "description": "Daily self-marked teacher attendance submitted by active Teachers and visible live to Principal.",
+      "type": "object",
+      "properties": {
+        "masterId": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "teacherUid": { "type": "string" },
+        "teacherName": { "type": "string" },
+        "teacherEmail": { "type": "string" },
+        "teacherCode": { "type": "string" },
+        "isoDate": { "type": "string" },
+        "status": { "type": "string", "enum": ["Present", "Late", "Absent", "On Leave"] },
+        "note": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["masterId", "ownerId", "teacherUid", "teacherName", "teacherEmail", "teacherCode", "isoDate", "status", "note", "createdAt", "updatedAt"]
     },
     "Notice": {
       "title": "Notice",
@@ -44,7 +80,6 @@
       "properties": {
         "masterId": { "type": "string" },
         "ownerId": { "type": "string" },
-        "memberUids": { "type": "array" },
         "authorUid": { "type": "string" },
         "authorName": { "type": "string" },
         "authorRole": { "type": "string", "enum": ["principal", "teacher"] },
@@ -55,16 +90,15 @@
         "createdAt": { "type": "string", "format": "date-time" },
         "updatedAt": { "type": "string", "format": "date-time" }
       },
-      "required": ["masterId", "ownerId", "memberUids", "authorUid", "authorName", "authorRole", "title", "body", "category", "pinned", "createdAt", "updatedAt"]
+      "required": ["masterId", "ownerId", "authorUid", "authorName", "authorRole", "title", "body", "category", "pinned", "createdAt", "updatedAt"]
     },
     "Complaint": {
       "title": "Complaint",
-      "description": "Direct complaint or grievance from Student or Teacher addressed to the Principal.",
+      "description": "Direct complaint from Student or Teacher addressed to the Principal.",
       "type": "object",
       "properties": {
         "masterId": { "type": "string" },
         "ownerId": { "type": "string" },
-        "memberUids": { "type": "array" },
         "senderUid": { "type": "string" },
         "senderName": { "type": "string" },
         "senderRole": { "type": "string", "enum": ["teacher", "student", "principal"] },
@@ -79,15 +113,16 @@
         "createdAt": { "type": "string", "format": "date-time" },
         "updatedAt": { "type": "string", "format": "date-time" }
       },
-      "required": ["masterId", "ownerId", "memberUids", "senderUid", "senderName", "senderRole", "category", "subject", "description", "urgency", "anonymous", "status", "principalReply", "createdAt", "updatedAt"]
+      "required": ["masterId", "ownerId", "senderUid", "senderName", "senderRole", "category", "subject", "description", "urgency", "anonymous", "status", "principalReply", "createdAt", "updatedAt"]
     },
     "UserAccount": {
       "title": "UserAccount",
-      "description": "Maps a signed-in user UID to their active Master Key, email, name, and role.",
+      "description": "Binds a verified Google Sign-In UID to their verified 6-digit code, role, email, and school code.",
       "type": "object",
       "properties": {
         "userId": { "type": "string" },
         "activeMasterId": { "type": "string" },
+        "assignedCode": { "type": "string" },
         "deviceId": { "type": "string" },
         "role": { "type": "string", "enum": ["principal", "teacher", "student"] },
         "displayName": { "type": "string" },
@@ -95,29 +130,37 @@
         "createdAt": { "type": "string", "format": "date-time" },
         "updatedAt": { "type": "string", "format": "date-time" }
       },
-      "required": ["userId", "activeMasterId", "deviceId", "role", "displayName", "email", "createdAt", "updatedAt"]
+      "required": ["userId", "activeMasterId", "assignedCode", "deviceId", "role", "displayName", "email", "createdAt", "updatedAt"]
     }
   },
   "firestore": {
     "/users/{userId}": {
       "schema": { "$ref": "#/entities/UserAccount" },
-      "description": "Private user account mapping to active Master Key and role."
+      "description": "Verified Gmail + 6-digit code binding per Firebase Auth UID."
+    },
+    "/accessGrants/{code}": {
+      "schema": { "$ref": "#/entities/AccessGrant" },
+      "description": "1-Email = 1-6-Digit Code credential registry with Principal revocation."
     },
     "/masterProfiles/{masterId}": {
       "schema": { "$ref": "#/entities/MasterProfile" },
-      "description": "Master Key sync metadata and device approval state."
+      "description": "Root Principal school document."
     },
     "/masterProfiles/{masterId}/classes/{classId}": {
       "schema": { "$ref": "#/entities/ClassRoom" },
-      "description": "Classes with student rosters, marks, and attendance maps."
+      "description": "Shared classes, rosters, exam marks, and daily attendance."
+    },
+    "/masterProfiles/{masterId}/teacherAttendance/{recordId}": {
+      "schema": { "$ref": "#/entities/TeacherAttendance" },
+      "description": "Teacher self-attendance submissions routed directly to Principal."
     },
     "/masterProfiles/{masterId}/notices/{noticeId}": {
       "schema": { "$ref": "#/entities/Notice" },
-      "description": "Notice board entries visible to Principal, Teachers, and Students."
+      "description": "Notice board entries visible across Principal, Teachers, and Students."
     },
     "/masterProfiles/{masterId}/complaints/{complaintId}": {
       "schema": { "$ref": "#/entities/Complaint" },
-      "description": "Direct complaints submitted to Principal with status and response."
+      "description": "Direct complaints to Principal with status and official reply."
     }
   }
 }

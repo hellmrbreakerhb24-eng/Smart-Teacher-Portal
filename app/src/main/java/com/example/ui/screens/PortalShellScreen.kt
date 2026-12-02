@@ -1,6 +1,7 @@
 package com.example.ui.screens
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -19,8 +20,10 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.LibraryBooks
+import androidx.compose.material.icons.rounded.AdminPanelSettings
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.Campaign
+import androidx.compose.material.icons.rounded.Dashboard
 import androidx.compose.material.icons.rounded.Feedback
 import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material3.CircularProgressIndicator
@@ -42,6 +45,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
@@ -51,6 +55,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.model.ComplaintStatus
+import com.example.model.PortalConfig
 import com.example.model.PortalModal
 import com.example.model.PortalTab
 import com.example.model.SyncStatus
@@ -74,7 +79,6 @@ fun PortalShellScreen(
     viewModel: PortalViewModel,
     themeMode: AppThemeMode,
     onThemeCycle: () -> Unit,
-    onSwitchToCloudAuth: () -> Unit,
     onSignOut: () -> Unit
 ) {
     val palette = LocalGlassPalette.current
@@ -88,7 +92,6 @@ fun PortalShellScreen(
     val isAddingStudent by viewModel.isAddingStudent.collectAsStateWithLifecycle()
     val modalState by viewModel.modalState.collectAsStateWithLifecycle()
     val modalTargetId by viewModel.modalTargetId.collectAsStateWithLifecycle()
-    val rejectedMessage by viewModel.rejectedMessage.collectAsStateWithLifecycle()
     val snackbarMessage by viewModel.snackbarMessage.collectAsStateWithLifecycle()
     val glassConfig by viewModel.glassConfig.collectAsStateWithLifecycle()
 
@@ -121,48 +124,97 @@ fun PortalShellScreen(
     }
 
     val snap = (portalState as? UiState.Success)?.data
-    val activeRole = snap?.activeRole ?: UserRole.TEACHER
+    val activeRole = snap?.activeRole ?: UserRole.STUDENT
     val pendingComplaintCount = snap?.complaints?.count { it.status == ComplaintStatus.PENDING } ?: 0
 
     val tabSpecs = remember(activeTab, activeRole, pendingComplaintCount) {
-        listOf(
-            LiquidTabSpec(
-                tab = PortalTab.CLASSES,
-                label = "Classes",
-                icon = Icons.AutoMirrored.Rounded.LibraryBooks,
-                selected = activeTab == PortalTab.CLASSES,
-                testTag = "nav_classes"
-            ),
-            LiquidTabSpec(
-                tab = PortalTab.DIRECTORY,
-                label = "Roster",
-                icon = Icons.Rounded.Groups,
-                selected = activeTab == PortalTab.DIRECTORY || activeTab == PortalTab.STUDENT_DETAIL,
-                testTag = "nav_directory"
-            ),
-            LiquidTabSpec(
-                tab = PortalTab.ATTENDANCE,
-                label = "Attend",
-                icon = Icons.Rounded.CalendarMonth,
-                selected = activeTab == PortalTab.ATTENDANCE || activeTab == PortalTab.MARK_ATTENDANCE,
-                testTag = "nav_attendance"
-            ),
-            LiquidTabSpec(
-                tab = PortalTab.NOTICES,
-                label = "Notices",
-                icon = Icons.Rounded.Campaign,
-                selected = activeTab == PortalTab.NOTICES,
-                testTag = "nav_notices"
-            ),
-            LiquidTabSpec(
-                tab = PortalTab.COMPLAINTS,
-                label = if (activeRole == UserRole.PRINCIPAL) "Inbox" else "Desk",
-                icon = Icons.Rounded.Feedback,
-                selected = activeTab == PortalTab.COMPLAINTS,
-                testTag = "nav_complaints",
-                badgeCount = if (activeRole == UserRole.PRINCIPAL) pendingComplaintCount else 0
-            )
-        )
+        buildList {
+            if (activeRole == UserRole.PRINCIPAL) {
+                add(
+                    LiquidTabSpec(
+                        tab = PortalTab.CLASSES,
+                        label = "Overview",
+                        icon = Icons.Rounded.Dashboard,
+                        selected = activeTab == PortalTab.CLASSES,
+                        testTag = "nav_classes"
+                    )
+                )
+                add(
+                    LiquidTabSpec(
+                        tab = PortalTab.NOTICES,
+                        label = "Notices",
+                        icon = Icons.Rounded.Campaign,
+                        selected = activeTab == PortalTab.NOTICES,
+                        testTag = "nav_notices"
+                    )
+                )
+                add(
+                    LiquidTabSpec(
+                        tab = PortalTab.COMPLAINTS,
+                        label = "Inbox",
+                        icon = Icons.Rounded.Feedback,
+                        selected = activeTab == PortalTab.COMPLAINTS,
+                        testTag = "nav_complaints",
+                        badgeCount = pendingComplaintCount
+                    )
+                )
+                add(
+                    LiquidTabSpec(
+                        tab = PortalTab.ADMIN,
+                        label = "IDs",
+                        icon = Icons.Rounded.AdminPanelSettings,
+                        selected = activeTab == PortalTab.ADMIN,
+                        testTag = "nav_admin"
+                    )
+                )
+            } else {
+                add(
+                    LiquidTabSpec(
+                        tab = PortalTab.CLASSES,
+                        label = "Classes",
+                        icon = Icons.AutoMirrored.Rounded.LibraryBooks,
+                        selected = activeTab == PortalTab.CLASSES,
+                        testTag = "nav_classes"
+                    )
+                )
+                add(
+                    LiquidTabSpec(
+                        tab = PortalTab.DIRECTORY,
+                        label = "Roster",
+                        icon = Icons.Rounded.Groups,
+                        selected = activeTab == PortalTab.DIRECTORY || activeTab == PortalTab.STUDENT_DETAIL,
+                        testTag = "nav_directory"
+                    )
+                )
+                add(
+                    LiquidTabSpec(
+                        tab = PortalTab.ATTENDANCE,
+                        label = "Attend",
+                        icon = Icons.Rounded.CalendarMonth,
+                        selected = activeTab == PortalTab.ATTENDANCE || activeTab == PortalTab.MARK_ATTENDANCE,
+                        testTag = "nav_attendance"
+                    )
+                )
+                add(
+                    LiquidTabSpec(
+                        tab = PortalTab.NOTICES,
+                        label = "Notices",
+                        icon = Icons.Rounded.Campaign,
+                        selected = activeTab == PortalTab.NOTICES,
+                        testTag = "nav_notices"
+                    )
+                )
+                add(
+                    LiquidTabSpec(
+                        tab = PortalTab.COMPLAINTS,
+                        label = "Desk",
+                        icon = Icons.Rounded.Feedback,
+                        selected = activeTab == PortalTab.COMPLAINTS,
+                        testTag = "nav_complaints"
+                    )
+                )
+            }
+        }
     }
 
     CompositionLocalProvider(
@@ -249,7 +301,7 @@ fun PortalShellScreen(
                                             CircularProgressIndicator(color = palette.accent)
                                             Spacer(Modifier.height(14.dp))
                                             Text(
-                                                text = if (viewModel.isCloudMode) "Syncing with Cloud Firestore..." else "Loading Local Classes...",
+                                                text = "Syncing with Cloud Firestore...",
                                                 style = MaterialTheme.typography.bodyMedium,
                                                 fontWeight = FontWeight.Bold,
                                                 color = palette.textSecondary
@@ -287,31 +339,35 @@ fun PortalShellScreen(
                                         when (activeTab) {
                                             PortalTab.CLASSES -> ClassesScreen(
                                                 classes = snapshot.classes,
+                                                teacherAttendance = snapshot.teacherAttendance,
+                                                accessGrants = snapshot.accessGrants,
                                                 notices = snapshot.notices,
                                                 complaints = snapshot.complaints,
                                                 activeClassId = activeClassId,
                                                 activeRole = snapshot.activeRole,
+                                                currentUserId = snapshot.currentUserId,
                                                 displayName = snapshot.displayName,
-                                                isCloudMode = snapshot.isCloudMode,
+                                                assignedCode = snapshot.assignedCode,
                                                 userEmail = snapshot.userEmail,
                                                 onSelectClass = viewModel::switchClass,
                                                 onCreateClassClick = { viewModel.openModal(PortalModal.CREATE_CLASS) },
                                                 onRenameClassClick = { clsId -> viewModel.openModal(PortalModal.RENAME_CLASS, clsId) },
                                                 onDeleteClassClick = { clsId -> viewModel.openModal(PortalModal.DELETE_CLASS, clsId) },
+                                                onSubmitTeacherAttendance = viewModel::submitTeacherAttendance,
                                                 onOpenNotices = { viewModel.changeTab(PortalTab.NOTICES) },
                                                 onOpenComplaints = { viewModel.changeTab(PortalTab.COMPLAINTS) },
-                                                onOpenRoleSwitcher = { viewModel.openModal(PortalModal.ROLE_SWITCHER) },
-                                                onSwitchToCloudAuth = onSwitchToCloudAuth,
+                                                onOpenAdmin = { viewModel.changeTab(PortalTab.ADMIN) },
                                                 onSignOut = onSignOut
                                             )
 
                                             PortalTab.DIRECTORY -> {
-                                                if (currentClass == null) {
-                                                    LaunchedEffect(Unit) { viewModel.changeTab(PortalTab.CLASSES) }
+                                                if (snapshot.activeRole == UserRole.PRINCIPAL || currentClass == null) {
+                                                    LaunchedEffect(snapshot.activeRole) { viewModel.changeTab(PortalTab.CLASSES) }
                                                 } else {
                                                     RosterScreen(
                                                         classRoom = currentClass,
                                                         activeRole = snapshot.activeRole,
+                                                        accessGrants = snapshot.accessGrants,
                                                         isAddingStudent = isAddingStudent,
                                                         onToggleAddStudent = viewModel::toggleAddStudent,
                                                         onAddStudent = viewModel::addStudent,
@@ -323,8 +379,8 @@ fun PortalShellScreen(
 
                                             PortalTab.STUDENT_DETAIL -> {
                                                 val student = currentClass?.students?.firstOrNull { it.id == selectedStudentId }
-                                                if (currentClass == null || student == null) {
-                                                    LaunchedEffect(Unit) { viewModel.changeTab(PortalTab.DIRECTORY) }
+                                                if (snapshot.activeRole == UserRole.PRINCIPAL || currentClass == null || student == null) {
+                                                    LaunchedEffect(snapshot.activeRole) { viewModel.changeTab(PortalTab.CLASSES) }
                                                 } else {
                                                     StudentDetailScreen(
                                                         classRoom = currentClass,
@@ -345,23 +401,26 @@ fun PortalShellScreen(
                                             }
 
                                             PortalTab.ATTENDANCE -> {
-                                                if (currentClass == null) {
-                                                    LaunchedEffect(Unit) { viewModel.changeTab(PortalTab.CLASSES) }
+                                                if (snapshot.activeRole == UserRole.PRINCIPAL || currentClass == null) {
+                                                    LaunchedEffect(snapshot.activeRole) { viewModel.changeTab(PortalTab.CLASSES) }
                                                 } else {
                                                     AttendanceCalendarScreen(
                                                         classRoom = currentClass,
                                                         activeRole = snapshot.activeRole,
+                                                        currentUserId = snapshot.currentUserId,
+                                                        teacherAttendance = snapshot.teacherAttendance,
                                                         currentMonth = currentMonth,
                                                         currentYear = currentYear,
                                                         onChangeMonth = viewModel::changeMonth,
-                                                        onSelectDate = viewModel::selectDate
+                                                        onSelectDate = viewModel::selectDate,
+                                                        onSubmitTeacherAttendance = viewModel::submitTeacherAttendance
                                                     )
                                                 }
                                             }
 
                                             PortalTab.MARK_ATTENDANCE -> {
-                                                if (currentClass == null) {
-                                                    LaunchedEffect(Unit) { viewModel.changeTab(PortalTab.CLASSES) }
+                                                if (snapshot.activeRole == UserRole.PRINCIPAL || currentClass == null) {
+                                                    LaunchedEffect(snapshot.activeRole) { viewModel.changeTab(PortalTab.CLASSES) }
                                                 } else {
                                                     MarkAttendanceScreen(
                                                         classRoom = currentClass,
@@ -393,23 +452,26 @@ fun PortalShellScreen(
                                                 onUpdateComplaintReply = viewModel::updateComplaintReply,
                                                 onDeleteComplaint = viewModel::deleteComplaint
                                             )
+
+                                            PortalTab.ADMIN -> {
+                                                if (snapshot.activeRole != UserRole.PRINCIPAL) {
+                                                    LaunchedEffect(Unit) { viewModel.changeTab(PortalTab.CLASSES) }
+                                                } else {
+                                                    PrincipalAdminScreen(
+                                                        principalEmail = snapshot.userEmail ?: PortalConfig.HARDCODED_PRINCIPAL_EMAIL,
+                                                        schoolCode = snapshot.masterId,
+                                                        accessGrants = snapshot.accessGrants,
+                                                        classes = snapshot.classes,
+                                                        teacherAttendance = snapshot.teacherAttendance,
+                                                        onAddTeacher = viewModel::addTeacherGrant,
+                                                        onSetRevoked = viewModel::setGrantRevoked,
+                                                        onImportWebRtdb = viewModel::importFromWebRtdb,
+                                                        onPushWebRtdb = viewModel::pushToWebRtdb
+                                                    )
+                                                }
+                                            }
                                         }
 
-                                        val meta = snapshot.meta
-                                        val isWaitingForAuth = meta != null &&
-                                            meta.pendingStatus == "pending" &&
-                                            meta.pendingRequesterUid == snapshot.currentUserId &&
-                                            snapshot.currentUserId !in meta.approvedUids
-                                        val pendingApproverDeviceLabel = if (meta != null &&
-                                            snapshot.currentUserId in meta.approvedUids &&
-                                            meta.pendingStatus == "pending" &&
-                                            meta.pendingRequesterUid != null &&
-                                            meta.pendingRequesterUid != snapshot.currentUserId
-                                        ) {
-                                            meta.pendingDeviceLabel ?: "New Device"
-                                        } else {
-                                            null
-                                        }
                                         val initialRenameName = snapshot.classes
                                             .firstOrNull { it.id == modalTargetId }
                                             ?.name
@@ -418,24 +480,19 @@ fun PortalShellScreen(
                                         MasterSyncModalHost(
                                             modalState = modalState,
                                             initialClassName = initialRenameName,
-                                            masterId = snapshot.masterId,
+                                            assignedCode = snapshot.assignedCode,
+                                            schoolCode = snapshot.masterId,
                                             activeRole = snapshot.activeRole,
                                             displayName = snapshot.displayName,
                                             userEmail = snapshot.userEmail,
                                             glassConfig = glassConfig,
-                                            isWaitingForAuth = isWaitingForAuth,
-                                            rejectedMessage = rejectedMessage,
-                                            pendingApproverDeviceLabel = pendingApproverDeviceLabel,
                                             onDismiss = viewModel::closeModals,
                                             onCreateClass = viewModel::createClass,
                                             onRenameClass = viewModel::renameClass,
                                             onConfirmDeleteClass = viewModel::confirmDeleteClass,
                                             onConfirmDeleteStudent = viewModel::confirmDeleteStudent,
-                                            onRequestJoinMaster = viewModel::requestJoinMaster,
-                                            onRespondToPairing = viewModel::respondToPairingRequest,
                                             onUpdateGlassConfig = viewModel::updateGlassConfig,
                                             onResetGlassConfig = viewModel::resetGlassConfig,
-                                            onSwitchRole = viewModel::switchRole,
                                             onSignOut = onSignOut
                                         )
                                     }
@@ -448,16 +505,15 @@ fun PortalShellScreen(
 
             // Foreground Liquid Glass Top Bar (outside contentBackdrop so scrolling content refracts under pills)
             TopStatusBar(
-                masterId = snap?.masterId ?: "------",
+                assignedCode = snap?.assignedCode ?: "------",
                 activeRole = activeRole,
                 syncStatus = when (portalState) {
                     is UiState.Loading -> SyncStatus.CONNECTING
                     is UiState.Error -> SyncStatus.ERROR
-                    is UiState.Success -> snap?.syncStatus ?: SyncStatus.OFFLINE
+                    is UiState.Success -> snap?.syncStatus ?: SyncStatus.CONNECTING
                 },
                 themeMode = themeMode,
-                onMasterKeyClick = { viewModel.openModal(PortalModal.JOIN_MASTER) },
-                onRoleClick = { viewModel.openModal(PortalModal.ROLE_SWITCHER) },
+                onAccountKeyClick = { viewModel.openModal(PortalModal.ACCOUNT_KEY) },
                 onLiquidSettingsClick = { viewModel.openModal(PortalModal.LIQUID_SETTINGS) },
                 onThemeCycle = onThemeCycle,
                 modifier = Modifier
@@ -466,23 +522,35 @@ fun PortalShellScreen(
                     .windowInsetsPadding(WindowInsets.statusBars)
             )
 
-            // Foreground Kyant0 LiquidBottomTabs (outside contentBackdrop so scrolling content refracts under capsule)
+            // Foreground Kyant0 LiquidBottomTabs (outside contentBackdrop with subtle bottom fade scrim)
             if (!useNavRail) {
                 Box(
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
+                        .fillMaxWidth()
+                        .background(
+                            Brush.verticalGradient(
+                                colors = listOf(
+                                    Color.Transparent,
+                                    palette.bgBase.copy(alpha = 0.72f),
+                                    palette.bgBase.copy(alpha = 0.94f)
+                                )
+                            )
+                        )
                         .windowInsetsPadding(WindowInsets.navigationBars)
-                        .padding(horizontal = 16.dp, vertical = 14.dp)
-                        .widthIn(max = 520.dp)
+                        .padding(horizontal = 16.dp, vertical = 10.dp),
+                    contentAlignment = Alignment.Center
                 ) {
-                    LiquidBottomTabs(
-                        tabs = tabSpecs,
-                        isInlineCollapsed = isNavCollapsed || glassConfig.compactBottomBar,
-                        onSelectTab = { tab ->
-                            isNavCollapsed = false
-                            viewModel.changeTab(tab)
-                        }
-                    )
+                    Box(modifier = Modifier.widthIn(max = 520.dp)) {
+                        LiquidBottomTabs(
+                            tabs = tabSpecs,
+                            isInlineCollapsed = isNavCollapsed || glassConfig.compactBottomBar,
+                            onSelectTab = { tab ->
+                                isNavCollapsed = false
+                                viewModel.changeTab(tab)
+                            }
+                        )
+                    }
                 }
             }
         }

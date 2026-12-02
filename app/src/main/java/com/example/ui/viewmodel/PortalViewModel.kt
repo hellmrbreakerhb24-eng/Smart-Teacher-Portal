@@ -2,8 +2,8 @@ package com.example.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.data.JoinMasterResult
 import com.example.data.PortalRepository
+import com.example.model.AccessGrant
 import com.example.model.AttendanceStatus
 import com.example.model.ComplaintCategory
 import com.example.model.ComplaintStatus
@@ -12,11 +12,11 @@ import com.example.model.NoticeCategory
 import com.example.model.PortalModal
 import com.example.model.PortalSnapshot
 import com.example.model.PortalTab
+import com.example.model.TeacherAttendanceStatus
 import com.example.model.UserRole
 import com.example.model.todayIsoDate
 import com.google.firebase.firestore.FirebaseFirestoreException
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -37,7 +37,6 @@ sealed interface UiState<out T> {
 
 class PortalViewModel(
     private val repository: PortalRepository,
-    val isCloudMode: Boolean,
     initialGlassConfig: LiquidGlassConfig = LiquidGlassConfig(),
     private val onPersistGlassConfig: (LiquidGlassConfig) -> Unit = {}
 ) : ViewModel() {
@@ -70,40 +69,26 @@ class PortalViewModel(
     private val _modalTargetId = MutableStateFlow<String?>(null)
     val modalTargetId: StateFlow<String?> = _modalTargetId.asStateFlow()
 
-    private val _rejectedMessage = MutableStateFlow<String?>(null)
-    val rejectedMessage: StateFlow<String?> = _rejectedMessage.asStateFlow()
-
     private val _snackbarMessage = MutableStateFlow<String?>(null)
     val snackbarMessage: StateFlow<String?> = _snackbarMessage.asStateFlow()
 
     private val _glassConfig = MutableStateFlow(initialGlassConfig)
     val glassConfig: StateFlow<LiquidGlassConfig> = _glassConfig.asStateFlow()
 
-    private var handlingRejection = false
+    private val _isVerifyingEnd = MutableStateFlow(false)
+    val isVerifyingEnd: StateFlow<Boolean> = _isVerifyingEnd.asStateFlow()
+
+    private val _verificationError = MutableStateFlow<String?>(null)
+    val verificationError: StateFlow<String?> = _verificationError.asStateFlow()
+
+    private val _lastIssuedGrant = MutableStateFlow<AccessGrant?>(null)
+    val lastIssuedGrant: StateFlow<AccessGrant?> = _lastIssuedGrant.asStateFlow()
 
     val portalState: StateFlow<UiState<PortalSnapshot>> = flow {
         repository.ensureInitialized().getOrThrow()
         emitAll(repository.observePortalSnapshot())
     }
         .map<PortalSnapshot, UiState<PortalSnapshot>> { snapshot ->
-            val meta = snapshot.meta
-            if (meta != null &&
-                meta.pendingStatus == "rejected" &&
-                meta.pendingRequesterUid == snapshot.currentUserId &&
-                snapshot.currentUserId !in meta.approvedUids &&
-                !handlingRejection
-            ) {
-                handlingRejection = true
-                _rejectedMessage.value = "Access Denied by the owner! 😭🚫"
-                viewModelScope.launch {
-                    delay(3000L)
-                    repository.rotateMasterKeyAfterRejection()
-                    _activeClassId.value = null
-                    _activeTab.value = PortalTab.CLASSES
-                    _rejectedMessage.value = null
-                    handlingRejection = false
-                }
-            }
             UiState.Success(snapshot)
         }
         .catch { e ->
@@ -111,12 +96,12 @@ class PortalViewModel(
             val msg = when {
                 e is FirebaseFirestoreException -> when (e.code) {
                     FirebaseFirestoreException.Code.PERMISSION_DENIED ->
-                        "Cloud sync permission denied. Please verify your Master Key or sign in again."
+                        "Access denied. Verify your Gmail and 6-digit ID with the Principal."
                     FirebaseFirestoreException.Code.UNAVAILABLE ->
-                        "Network unavailable. Switch to Offline Mode or reconnect."
+                        "Network unavailable. Reconnect to internet to sync live."
                     else -> e.localizedMessage ?: "Firestore sync error."
                 }
-                else -> e.localizedMessage ?: "Failed to load Smart Teacher data."
+                else -> e.localizedMessage ?: "Failed to load Smart Teacher Portal."
             }
             emit(UiState.Error(msg))
         }
@@ -126,7 +111,38 @@ class PortalViewModel(
             initialValue = UiState.Loading
         )
 
+    fun clearVerificationError() {
+        _verificationError.value = null
+    }
+
+    fun verifyAndEnterEnd(role: UserRole, enteredCode: String) {
+        viewModelScope.launch {
+            _verificationError.value = null
+            _isVerifyingEnd.value = true
+            repository.verifyAndEnterEnd(role, enteredCode)
+                .onSuccess {
+                    _activeTab.value = PortalTab.CLASSES
+                }
+                .onFailure { err ->
+                    _verificationError.value = err.localizedMessage ?: "Verification failed."
+                }
+            _isVerifyingEnd.value = false
+        }
+    }
+
     fun changeTab(tab: PortalTab) {
+        val role = (portalState.value as? UiState.Success)?.data?.activeRole
+        if (role == UserRole.PRINCIPAL && (
+                tab == PortalTab.DIRECTORY ||
+                    tab == PortalTab.ATTENDANCE ||
+                    tab == PortalTab.STUDENT_DETAIL ||
+                    tab == PortalTab.MARK_ATTENDANCE
+                )
+        ) {
+            _activeTab.value = PortalTab.CLASSES
+            closeModals()
+            return
+        }
         if ((tab == PortalTab.DIRECTORY || tab == PortalTab.ATTENDANCE) && _activeClassId.value == null) {
             val classes = (portalState.value as? UiState.Success)?.data?.classes.orEmpty()
             if (classes.isNotEmpty()) {
@@ -143,10 +159,13 @@ class PortalViewModel(
     }
 
     fun switchClass(classId: String) {
+        val role = (portalState.value as? UiState.Success)?.data?.activeRole
         _activeClassId.value = classId
         _selectedStudentId.value = null
         _isAddingStudent.value = false
-        _activeTab.value = PortalTab.DIRECTORY
+        if (role != UserRole.PRINCIPAL) {
+            _activeTab.value = PortalTab.DIRECTORY
+        }
         closeModals()
     }
 
@@ -203,22 +222,6 @@ class PortalViewModel(
         onPersistGlassConfig(def)
     }
 
-    fun switchRole(role: UserRole) {
-        viewModelScope.launch {
-            closeModals()
-            repository.switchRole(role)
-                .onSuccess {
-                    if (role == UserRole.STUDENT) {
-                        _isAddingStudent.value = false
-                    }
-                    _snackbarMessage.value = "Switched to ${role.emoji} ${role.badgeTitle}"
-                }
-                .onFailure {
-                    _snackbarMessage.value = it.localizedMessage ?: "Failed to switch end"
-                }
-        }
-    }
-
     fun handleBack(): Boolean {
         if (_modalState.value != null) {
             closeModals()
@@ -236,7 +239,8 @@ class PortalViewModel(
             PortalTab.DIRECTORY,
             PortalTab.ATTENDANCE,
             PortalTab.NOTICES,
-            PortalTab.COMPLAINTS -> {
+            PortalTab.COMPLAINTS,
+            PortalTab.ADMIN -> {
                 _activeTab.value = PortalTab.CLASSES
                 true
             }
@@ -246,6 +250,39 @@ class PortalViewModel(
 
     fun clearSnackbar() {
         _snackbarMessage.value = null
+    }
+
+    fun clearLastIssuedGrant() {
+        _lastIssuedGrant.value = null
+    }
+
+    fun addTeacherGrant(name: String, gmail: String) {
+        viewModelScope.launch {
+            repository.addTeacherGrant(name, gmail)
+                .onSuccess { grant ->
+                    _lastIssuedGrant.value = grant
+                    _snackbarMessage.value = "Teacher ID ${grant.code} issued for ${grant.email}!"
+                }
+                .onFailure {
+                    _snackbarMessage.value = it.localizedMessage ?: "Failed to issue Teacher ID."
+                }
+        }
+    }
+
+    fun setGrantRevoked(code: String, revoked: Boolean) {
+        viewModelScope.launch {
+            repository.setGrantRevoked(code, revoked)
+                .onSuccess {
+                    _snackbarMessage.value = if (revoked) {
+                        "ID $code revoked immediately."
+                    } else {
+                        "ID $code reinstated."
+                    }
+                }
+                .onFailure {
+                    _snackbarMessage.value = it.localizedMessage ?: "Failed to update ID status."
+                }
+        }
     }
 
     fun createClass(name: String) {
@@ -286,13 +323,18 @@ class PortalViewModel(
         }
     }
 
-    fun addStudent(rollNo: String, name: String) {
+    fun addStudent(rollNo: String, name: String, studentEmail: String) {
         val classId = _activeClassId.value ?: return
         viewModelScope.launch {
-            _isAddingStudent.value = false
-            repository.addStudent(classId, rollNo, name).onFailure {
-                _snackbarMessage.value = it.localizedMessage ?: "Failed to add student"
-            }
+            repository.addStudent(classId, rollNo, name, studentEmail)
+                .onSuccess { grant ->
+                    _isAddingStudent.value = false
+                    _lastIssuedGrant.value = grant
+                    _snackbarMessage.value = "Added ${grant.displayName} · Student ID: ${grant.code}"
+                }
+                .onFailure {
+                    _snackbarMessage.value = it.localizedMessage ?: "Failed to add student"
+                }
         }
     }
 
@@ -343,6 +385,18 @@ class PortalViewModel(
             repository.markAllAttendance(classId, isoDate, status).onFailure {
                 _snackbarMessage.value = it.localizedMessage ?: "Failed to mark all attendance"
             }
+        }
+    }
+
+    fun submitTeacherAttendance(status: TeacherAttendanceStatus, note: String) {
+        viewModelScope.launch {
+            repository.submitTeacherAttendance(status, note)
+                .onSuccess {
+                    _snackbarMessage.value = "Teacher attendance (${status.wireValue}) sent to Principal!"
+                }
+                .onFailure {
+                    _snackbarMessage.value = it.localizedMessage ?: "Failed to submit teacher attendance."
+                }
         }
     }
 
@@ -408,41 +462,32 @@ class PortalViewModel(
         }
     }
 
-    fun requestJoinMaster(key: String) {
+    fun importFromWebRtdb(rtdbKey: String) {
         viewModelScope.launch {
-            closeModals()
-            repository.requestJoinMaster(key)
-                .onSuccess { status ->
-                    when (status) {
-                        JoinMasterResult.NOT_FOUND ->
-                            _snackbarMessage.value = "Account ID not found! Are you sure it's correct?"
-                        JoinMasterResult.ALREADY_APPROVED -> {
-                            _activeClassId.value = null
-                            _activeTab.value = PortalTab.CLASSES
-                            _snackbarMessage.value = "Connected to Master Key ${key.uppercase()}!"
-                        }
-                        JoinMasterResult.REQUEST_SENT -> {
-                            _activeClassId.value = null
-                            _activeTab.value = PortalTab.CLASSES
-                        }
-                        JoinMasterResult.SWITCHED_OFFLINE -> {
-                            _activeClassId.value = null
-                            _activeTab.value = PortalTab.CLASSES
-                            _snackbarMessage.value = "Loaded local Master Key ${key.uppercase()}"
-                        }
+            repository.importFromWebRtdb(rtdbKey)
+                .onSuccess { count ->
+                    _snackbarMessage.value = if (count > 0) {
+                        "Imported $count classes from Web RTDB key!"
+                    } else {
+                        "No classes found at RTDB key $rtdbKey."
                     }
                 }
                 .onFailure {
-                    _snackbarMessage.value = it.localizedMessage ?: "Could not request access."
+                    _snackbarMessage.value = it.localizedMessage ?: "Web RTDB import failed."
                 }
         }
     }
 
-    fun respondToPairingRequest(approve: Boolean) {
+    fun pushToWebRtdb(rtdbKey: String) {
+        val currentClasses = (portalState.value as? UiState.Success)?.data?.classes.orEmpty()
         viewModelScope.launch {
-            repository.respondToPairingRequest(approve).onFailure {
-                _snackbarMessage.value = it.localizedMessage ?: "Could not respond to pairing request."
-            }
+            repository.pushToWebRtdb(rtdbKey, currentClasses)
+                .onSuccess {
+                    _snackbarMessage.value = "Pushed ${currentClasses.size} classes to Web RTDB key $rtdbKey!"
+                }
+                .onFailure {
+                    _snackbarMessage.value = it.localizedMessage ?: "Web RTDB push failed."
+                }
         }
     }
 }

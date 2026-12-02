@@ -64,7 +64,7 @@ fun MarkAttendanceScreen(
 ) {
     val palette = LocalGlassPalette.current
     val context = LocalContext.current
-    val canEdit = activeRole == UserRole.PRINCIPAL || activeRole == UserRole.TEACHER
+    val canEdit = activeRole == UserRole.TEACHER
     val dailyData = classRoom.attendance[selectedDate].orEmpty()
     val displayDate = formatIsoDateLong(selectedDate)
 
