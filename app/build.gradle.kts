@@ -12,12 +12,19 @@ android {
   namespace = "com.example"
   compileSdk { version = release(36) { minorApiLevel = 1 } }
 
+  val resolvedVersionCode = providers.environmentVariable("APP_VERSION_CODE")
+    .orElse(providers.gradleProperty("APP_VERSION_CODE"))
+    .orNull?.toIntOrNull() ?: 1
+  val resolvedVersionName = providers.environmentVariable("APP_VERSION_NAME")
+    .orElse(providers.gradleProperty("APP_VERSION_NAME"))
+    .orNull?.takeIf { it.isNotBlank() } ?: "1.0.0"
+
   defaultConfig {
     applicationId = "com.aistudio.smartteacher.rbvpqk"
     minSdk = 24
     targetSdk = 36
-    versionCode = 1
-    versionName = "1.0"
+    versionCode = resolvedVersionCode
+    versionName = resolvedVersionName
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }

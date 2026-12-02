@@ -46,6 +46,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import com.example.BuildConfig
 import com.example.model.LiquidGlassConfig
 import com.example.model.PortalModal
 import com.example.model.UserRole
@@ -181,6 +182,13 @@ private fun AccountKeyDialog(
                         text = "School Code: $schoolCode · Synced with Web & Android",
                         style = MaterialTheme.typography.labelSmall,
                         color = palette.textMuted
+                    )
+                    Spacer(Modifier.height(2.dp))
+                    Text(
+                        text = "App v${BuildConfig.VERSION_NAME} (Build ${BuildConfig.VERSION_CODE})",
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = palette.textSecondary
                     )
                 }
             }
