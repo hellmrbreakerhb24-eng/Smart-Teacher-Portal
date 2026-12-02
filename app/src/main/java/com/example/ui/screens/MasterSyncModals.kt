@@ -2,13 +2,13 @@ package com.example.ui.screens
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -17,6 +17,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Security
@@ -33,12 +34,15 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.TextStyle
@@ -49,18 +53,31 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.example.model.LiquidGlassConfig
 import com.example.model.PortalModal
+import com.example.model.UserRole
+import com.example.ui.components.LiquidButton
+import com.example.ui.components.LiquidSlider
+import com.example.ui.components.LiquidToggle
+import com.example.ui.components.LocalMeshBackdrop
 import com.example.ui.theme.JetBrainsMonoFontFamily
 import com.example.ui.theme.LocalGlassPalette
 import com.example.ui.theme.RoseDarkBg
 import com.example.ui.theme.RoseLightBg
 import com.example.ui.theme.RoseSolid
+import com.kyant.backdrop.backdrops.layerBackdrop
+import com.kyant.backdrop.backdrops.rememberLayerBackdrop
+import kotlin.math.roundToInt
 
 @Composable
 fun MasterSyncModalHost(
     modalState: PortalModal?,
     initialClassName: String,
     masterId: String,
+    activeRole: UserRole,
+    displayName: String,
+    userEmail: String?,
+    glassConfig: LiquidGlassConfig,
     isWaitingForAuth: Boolean,
     rejectedMessage: String?,
     pendingApproverDeviceLabel: String?,
@@ -70,7 +87,11 @@ fun MasterSyncModalHost(
     onConfirmDeleteClass: () -> Unit,
     onConfirmDeleteStudent: () -> Unit,
     onRequestJoinMaster: (String) -> Unit,
-    onRespondToPairing: (Boolean) -> Unit
+    onRespondToPairing: (Boolean) -> Unit,
+    onUpdateGlassConfig: (LiquidGlassConfig) -> Unit,
+    onResetGlassConfig: () -> Unit,
+    onSwitchRole: (UserRole) -> Unit,
+    onSignOut: () -> Unit
 ) {
     when {
         isWaitingForAuth -> VaultLockedDialog()
@@ -104,6 +125,255 @@ fun MasterSyncModalHost(
             onDismiss = onDismiss,
             onRequestAccess = onRequestJoinMaster
         )
+        modalState == PortalModal.LIQUID_SETTINGS -> LiquidGlassSettingsDialog(
+            config = glassConfig,
+            onUpdateConfig = onUpdateGlassConfig,
+            onResetConfig = onResetGlassConfig,
+            onDismiss = onDismiss
+        )
+        modalState == PortalModal.ROLE_SWITCHER -> RoleSwitcherDialog(
+            activeRole = activeRole,
+            displayName = displayName,
+            userEmail = userEmail,
+            onSelectRole = onSwitchRole,
+            onSignOut = onSignOut,
+            onDismiss = onDismiss
+        )
+    }
+}
+
+@Composable
+private fun LiquidGlassSettingsDialog(
+    config: LiquidGlassConfig,
+    onUpdateConfig: (LiquidGlassConfig) -> Unit,
+    onResetConfig: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    val palette = LocalGlassPalette.current
+    val dialogBackdrop = rememberLayerBackdrop()
+
+    Dialog(onDismissRequest = onDismiss) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(30.dp))
+        ) {
+            Box(
+                modifier = Modifier
+                    .matchParentSize()
+                    .layerBackdrop(dialogBackdrop)
+                    .background(
+                        Brush.linearGradient(
+                            colors = listOf(palette.modalBg, palette.bgGrad1.copy(alpha = 0.45f), palette.modalBg)
+                        )
+                    )
+            )
+            CompositionLocalProvider(LocalMeshBackdrop provides dialogBackdrop) {
+                Surface(
+                    shape = RoundedCornerShape(30.dp),
+                    color = palette.modalBg.copy(alpha = 0.85f),
+                    border = BorderStroke(1.dp, palette.glassBorder),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(
+                        modifier = Modifier.padding(22.dp),
+                        verticalArrangement = Arrangement.spacedBy(14.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = "Liquid Glass Studio ✨",
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Black,
+                                color = palette.textPrimary
+                            )
+                            IconButton(onClick = onDismiss, modifier = Modifier.size(48.dp)) {
+                                Icon(Icons.Rounded.Close, contentDescription = "Close", tint = palette.textSecondary)
+                            }
+                        }
+
+                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Text("Blur Intensity", fontWeight = FontWeight.Bold, color = palette.textPrimary)
+                                Text("${config.blurDp.roundToInt()} dp", fontWeight = FontWeight.Black, color = palette.accent)
+                            }
+                            LiquidSlider(
+                                value = config.blurDp,
+                                onValueChange = { onUpdateConfig(config.copy(blurDp = it)) },
+                                valueRange = 4f..32f,
+                                modifier = Modifier.testTag("liquid_blur_slider")
+                            )
+                        }
+
+                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Text("Lens Refraction", fontWeight = FontWeight.Bold, color = palette.textPrimary)
+                                Text("${config.refractionDp.roundToInt()} dp", fontWeight = FontWeight.Black, color = palette.accent)
+                            }
+                            LiquidSlider(
+                                value = config.refractionDp,
+                                onValueChange = { onUpdateConfig(config.copy(refractionDp = it)) },
+                                valueRange = 4f..36f,
+                                modifier = Modifier.testTag("liquid_refraction_slider")
+                            )
+                        }
+
+                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Text("Card Corner Radius", fontWeight = FontWeight.Bold, color = palette.textPrimary)
+                                Text("${config.cornerRadiusDp.roundToInt()} dp", fontWeight = FontWeight.Black, color = palette.accent)
+                            }
+                            LiquidSlider(
+                                value = config.cornerRadiusDp,
+                                onValueChange = { onUpdateConfig(config.copy(cornerRadiusDp = it)) },
+                                valueRange = 14f..36f,
+                                modifier = Modifier.testTag("liquid_radius_slider")
+                            )
+                        }
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text("Compact Bottom Capsule", fontWeight = FontWeight.Bold, color = palette.textPrimary)
+                                Text("Icon-only floating LiquidBottomTabs", style = MaterialTheme.typography.bodySmall, color = palette.textMuted)
+                            }
+                            LiquidToggle(
+                                checked = config.compactBottomBar,
+                                onCheckedChange = { onUpdateConfig(config.copy(compactBottomBar = it)) },
+                                contentDescriptionText = "Compact Bottom Capsule",
+                                modifier = Modifier.testTag("liquid_compact_bar_toggle")
+                            )
+                        }
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            LiquidButton(
+                                onClick = onResetConfig,
+                                shape = RoundedCornerShape(16.dp),
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .testTag("liquid_reset_button")
+                            ) {
+                                Text("Reset", fontWeight = FontWeight.Black, color = palette.textPrimary)
+                            }
+                            LiquidButton(
+                                onClick = onDismiss,
+                                isAccent = true,
+                                shape = RoundedCornerShape(16.dp),
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Text("Done", fontWeight = FontWeight.Black, color = Color.White)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun RoleSwitcherDialog(
+    activeRole: UserRole,
+    displayName: String,
+    userEmail: String?,
+    onSelectRole: (UserRole) -> Unit,
+    onSignOut: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    val palette = LocalGlassPalette.current
+    Dialog(onDismissRequest = onDismiss) {
+        GlassDialogCard(title = "Switch End 🔄", onDismiss = onDismiss) {
+            Text(
+                text = if (!userEmail.isNullOrBlank()) "$displayName · $userEmail" else displayName,
+                style = MaterialTheme.typography.bodySmall,
+                fontWeight = FontWeight.Bold,
+                color = palette.textMuted
+            )
+            Spacer(Modifier.height(14.dp))
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                UserRole.entries.forEach { role ->
+                    val selected = role == activeRole
+                    val subtitle = when (role) {
+                        UserRole.PRINCIPAL -> "Full oversight, Notices & Principal Complaints Inbox"
+                        UserRole.TEACHER -> "Classes, Roster, Attendance, Marks, Notices & Complaints"
+                        UserRole.STUDENT -> "View Classes/Marks/Attendance, Read Notices & Send Complaints"
+                    }
+                    Surface(
+                        shape = RoundedCornerShape(18.dp),
+                        color = if (selected) palette.accentLight else palette.inputBg,
+                        border = BorderStroke(
+                            width = if (selected) 2.dp else 1.dp,
+                            color = if (selected) palette.accent else palette.glassBorder
+                        ),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(18.dp))
+                            .clickable { onSelectRole(role) }
+                            .testTag("switch_role_${role.wireValue}")
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(14.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            Text(role.emoji, fontSize = 24.sp)
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = role.badgeTitle,
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.Black,
+                                    color = if (selected) palette.accent else palette.textPrimary
+                                )
+                                Text(
+                                    text = subtitle,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = palette.textSecondary
+                                )
+                            }
+                            if (selected) {
+                                Icon(
+                                    imageVector = Icons.Rounded.CheckCircle,
+                                    contentDescription = "Active",
+                                    tint = palette.accent
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+            Spacer(Modifier.height(16.dp))
+            OutlinedButton(
+                onClick = {
+                    onDismiss()
+                    onSignOut()
+                },
+                shape = RoundedCornerShape(16.dp),
+                border = BorderStroke(1.dp, RoseSolid.copy(alpha = 0.45f)),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("modal_sign_out_button")
+            ) {
+                Text("Sign Out / Switch Account", fontWeight = FontWeight.Black, color = RoseSolid)
+            }
+        }
     }
 }
 
@@ -343,8 +613,7 @@ private fun JoinMasterKeyDialog(
             OutlinedTextField(
                 value = keyInput,
                 onValueChange = { raw ->
-                    val filtered = raw.uppercase().filter { it.isLetterOrDigit() }.take(6)
-                    keyInput = filtered
+                    keyInput = raw.uppercase().filter { it.isLetterOrDigit() }.take(6)
                 },
                 placeholder = {
                     Text(
@@ -377,9 +646,7 @@ private fun JoinMasterKeyDialog(
             )
             Spacer(Modifier.height(16.dp))
             Button(
-                onClick = {
-                    if (keyInput.length == 6) onRequestAccess(keyInput)
-                },
+                onClick = { if (keyInput.length == 6) onRequestAccess(keyInput) },
                 enabled = keyInput.length == 6,
                 shape = RoundedCornerShape(18.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = palette.accent),
@@ -412,27 +679,13 @@ private fun VaultLockedDialog() {
                 modifier = Modifier.padding(28.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Surface(
-                    shape = CircleShape,
-                    color = palette.accentLight,
-                    modifier = Modifier.size(76.dp)
-                ) {
+                Surface(shape = CircleShape, color = palette.accentLight, modifier = Modifier.size(76.dp)) {
                     Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            imageVector = Icons.Rounded.Lock,
-                            contentDescription = "Vault Locked",
-                            tint = palette.accent,
-                            modifier = Modifier.size(38.dp)
-                        )
+                        Icon(Icons.Rounded.Lock, contentDescription = "Vault Locked", tint = palette.accent, modifier = Modifier.size(38.dp))
                     }
                 }
                 Spacer(Modifier.height(18.dp))
-                Text(
-                    text = "Vault Locked 🔒",
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Black,
-                    color = palette.textPrimary
-                )
+                Text("Vault Locked 🔒", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Black, color = palette.textPrimary)
                 Spacer(Modifier.height(8.dp))
                 Text(
                     text = "Waiting for the original device to approve your request! ⏳✨",
@@ -441,22 +694,6 @@ private fun VaultLockedDialog() {
                     color = palette.textSecondary,
                     textAlign = TextAlign.Center
                 )
-                Spacer(Modifier.height(18.dp))
-                Surface(
-                    shape = RoundedCornerShape(14.dp),
-                    color = palette.inputBg,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text(
-                        text = "KEEP THIS SCREEN OPEN...",
-                        fontSize = 10.sp,
-                        fontWeight = FontWeight.Black,
-                        letterSpacing = 1.4.sp,
-                        color = palette.accent,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.padding(vertical = 10.dp)
-                    )
-                }
             }
         }
     }
@@ -476,39 +713,16 @@ private fun AccessDeniedDialog(message: String) {
             shadowElevation = 20.dp,
             modifier = Modifier.fillMaxWidth()
         ) {
-            Column(
-                modifier = Modifier.padding(28.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Surface(
-                    shape = CircleShape,
-                    color = if (palette.isDark) RoseDarkBg else RoseLightBg,
-                    modifier = Modifier.size(76.dp)
-                ) {
+            Column(modifier = Modifier.padding(28.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Surface(shape = CircleShape, color = if (palette.isDark) RoseDarkBg else RoseLightBg, modifier = Modifier.size(76.dp)) {
                     Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            imageVector = Icons.Rounded.Security,
-                            contentDescription = "Access Denied",
-                            tint = RoseSolid,
-                            modifier = Modifier.size(38.dp)
-                        )
+                        Icon(Icons.Rounded.Security, contentDescription = "Access Denied", tint = RoseSolid, modifier = Modifier.size(38.dp))
                     }
                 }
                 Spacer(Modifier.height(18.dp))
-                Text(
-                    text = "Access Denied! 🛑",
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Black,
-                    color = palette.textPrimary
-                )
+                Text("Access Denied! 🛑", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Black, color = palette.textPrimary)
                 Spacer(Modifier.height(8.dp))
-                Text(
-                    text = message,
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = palette.textSecondary,
-                    textAlign = TextAlign.Center
-                )
+                Text(message, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold, color = palette.textSecondary, textAlign = TextAlign.Center)
             }
         }
     }
@@ -532,31 +746,14 @@ private fun SecurityApprovalDialog(
             shadowElevation = 20.dp,
             modifier = Modifier.fillMaxWidth()
         ) {
-            Column(
-                modifier = Modifier.padding(26.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Surface(
-                    shape = CircleShape,
-                    color = palette.accentLight,
-                    modifier = Modifier.size(74.dp)
-                ) {
+            Column(modifier = Modifier.padding(26.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Surface(shape = CircleShape, color = palette.accentLight, modifier = Modifier.size(74.dp)) {
                     Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            imageVector = Icons.Rounded.Smartphone,
-                            contentDescription = "Device Request",
-                            tint = palette.accent,
-                            modifier = Modifier.size(36.dp)
-                        )
+                        Icon(Icons.Rounded.Smartphone, contentDescription = "Device Request", tint = palette.accent, modifier = Modifier.size(36.dp))
                     }
                 }
                 Spacer(Modifier.height(16.dp))
-                Text(
-                    text = "Security Alert! 🚨📲",
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Black,
-                    color = palette.textPrimary
-                )
+                Text("Security Alert! 🚨📲", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Black, color = palette.textPrimary)
                 Spacer(Modifier.height(8.dp))
                 Text(
                     text = "Device $deviceLabel wants full access to your Master Account! Approve? 🤔",
@@ -566,18 +763,13 @@ private fun SecurityApprovalDialog(
                     textAlign = TextAlign.Center
                 )
                 Spacer(Modifier.height(22.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     OutlinedButton(
                         onClick = onReject,
                         shape = RoundedCornerShape(18.dp),
                         border = BorderStroke(1.dp, RoseSolid.copy(alpha = 0.45f)),
                         contentPadding = PaddingValues(vertical = 15.dp),
-                        modifier = Modifier
-                            .weight(1f)
-                            .testTag("reject_device_button")
+                        modifier = Modifier.weight(1f).testTag("reject_device_button")
                     ) {
                         Text("Reject ❌", fontWeight = FontWeight.Black, color = RoseSolid)
                     }
@@ -586,9 +778,7 @@ private fun SecurityApprovalDialog(
                         shape = RoundedCornerShape(18.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = palette.accent),
                         contentPadding = PaddingValues(vertical = 15.dp),
-                        modifier = Modifier
-                            .weight(1f)
-                            .testTag("approve_device_button")
+                        modifier = Modifier.weight(1f).testTag("approve_device_button")
                     ) {
                         Text("Approve ✅", fontWeight = FontWeight.Black, color = Color.White)
                     }
@@ -618,25 +808,10 @@ private fun GlassDialogCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Black,
-                    color = palette.textPrimary
-                )
-                Surface(
-                    shape = CircleShape,
-                    color = palette.inputBg
-                ) {
-                    IconButton(
-                        onClick = onDismiss,
-                        modifier = Modifier.size(48.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.Close,
-                            contentDescription = "Close",
-                            tint = palette.textSecondary
-                        )
+                Text(title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Black, color = palette.textPrimary)
+                Surface(shape = CircleShape, color = palette.inputBg) {
+                    IconButton(onClick = onDismiss, modifier = Modifier.size(48.dp)) {
+                        Icon(Icons.Rounded.Close, contentDescription = "Close", tint = palette.textSecondary)
                     }
                 }
             }

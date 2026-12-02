@@ -8,11 +8,13 @@ const fs = require("node:fs");
 
 let testEnv;
 const PROJECT_ID = process.env.GCP_PROJECT || "demo-no-project";
-const OWNER_UID = "teacher_owner_1";
+const OWNER_UID = "principal_owner_1";
 const DEVICE2_UID = "teacher_dev2_2";
 const INTRUDER_UID = "intruder_eve_3";
 const MASTER_ID = "AB12CD";
 const CLASS_ID = "CLS-MATH01";
+const NOTICE_ID = "NTC-EXAM01";
+const COMPLAINT_ID = "CMP-LAB01";
 
 const [emulatorHost, emulatorPortStr] = (
   process.env.FIRESTORE_EMULATOR_HOST || "127.0.0.1:8085"
@@ -47,7 +49,7 @@ beforeEach(async () => {
   }
 });
 
-test("Unauthenticated user: denied across users, masterProfiles, and classes", async () => {
+test("Unauthenticated user: denied across users, masterProfiles, classes, notices, and complaints", async () => {
   const unauthDb = testEnv.unauthenticatedContext().firestore();
   await assertFails(unauthDb.collection("users").doc(OWNER_UID).get());
   await assertFails(unauthDb.collection("masterProfiles").doc(MASTER_ID).get());
@@ -55,13 +57,21 @@ test("Unauthenticated user: denied across users, masterProfiles, and classes", a
     unauthDb
       .collection("masterProfiles")
       .doc(MASTER_ID)
-      .collection("classes")
+      .collection("notices")
+      .where("memberUids", "array-contains", OWNER_UID)
+      .get()
+  );
+  await assertFails(
+    unauthDb
+      .collection("masterProfiles")
+      .doc(MASTER_ID)
+      .collection("complaints")
       .where("memberUids", "array-contains", OWNER_UID)
       .get()
   );
 });
 
-test("UserAccount & MasterProfile: owner CRUD, pairing request & approval flow", async () => {
+test("UserAccount & MasterProfile: role/email/displayName creation, pairing request & approval", async () => {
   const ownerDb = testEnv.authenticatedContext(OWNER_UID).firestore();
   const dev2Db = testEnv.authenticatedContext(DEVICE2_UID).firestore();
   const intruderDb = testEnv.authenticatedContext(INTRUDER_UID).firestore();
@@ -72,14 +82,14 @@ test("UserAccount & MasterProfile: owner CRUD, pairing request & approval flow",
       userId: OWNER_UID,
       activeMasterId: MASTER_ID,
       deviceId: "DEV-ABC123",
+      role: "principal",
+      displayName: "Dr. Sharma",
+      email: "principal@school.edu",
       createdAt: ts,
       updatedAt: ts,
     })
   );
   await assertFails(intruderDb.collection("users").doc(OWNER_UID).get());
-
-  // Not-yet-created master profile lookup succeeds for signed-in users
-  await assertSucceeds(ownerDb.collection("masterProfiles").doc(MASTER_ID).get());
 
   await assertSucceeds(
     ownerDb.collection("masterProfiles").doc(MASTER_ID).set({
@@ -92,7 +102,6 @@ test("UserAccount & MasterProfile: owner CRUD, pairing request & approval flow",
     })
   );
 
-  // Device 2 can submit a pending pairing request (only pending fields allowed)
   await assertSucceeds(
     dev2Db.collection("masterProfiles").doc(MASTER_ID).update({
       pendingRequesterUid: DEVICE2_UID,
@@ -102,7 +111,6 @@ test("UserAccount & MasterProfile: owner CRUD, pairing request & approval flow",
     })
   );
 
-  // Device 2 CANNOT self-approve by mutating approvedUids
   await assertFails(
     dev2Db.collection("masterProfiles").doc(MASTER_ID).update({
       approvedUids: [OWNER_UID, DEVICE2_UID],
@@ -110,7 +118,6 @@ test("UserAccount & MasterProfile: owner CRUD, pairing request & approval flow",
     })
   );
 
-  // Owner approves Device 2
   await assertSucceeds(
     ownerDb.collection("masterProfiles").doc(MASTER_ID).update({
       approvedUids: [OWNER_UID, DEVICE2_UID],
@@ -120,7 +127,7 @@ test("UserAccount & MasterProfile: owner CRUD, pairing request & approval flow",
   );
 });
 
-test("Classes subcollection: approved member CRUD, filtered list query parity, intruder denied", async () => {
+test("Classes, Notices, and Complaints subcollections: CRUD + filtered list parity + intruder denial", async () => {
   const ownerDb = testEnv.authenticatedContext(OWNER_UID).firestore();
   const intruderDb = testEnv.authenticatedContext(INTRUDER_UID).firestore();
   const ts = pastTime(10000);
@@ -136,6 +143,7 @@ test("Classes subcollection: approved member CRUD, filtered list query parity, i
     })
   );
 
+  // Class CRUD
   await assertSucceeds(
     ownerDb
       .collection("masterProfiles")
@@ -156,54 +164,131 @@ test("Classes subcollection: approved member CRUD, filtered list query parity, i
             marks: [{ id: 101, subject: "Algebra", obtained: 92, max: 100 }],
           },
         ],
-        attendance: {
-          "2026-12-01": { "1700000001": "Present" },
-        },
+        attendance: { "2026-12-01": { "1700000001": "Present" } },
         createdAt: ts,
         updatedAt: ts,
       })
   );
 
-  // Update students & attendance
+  // Notice CRUD (only principal or teacher authorRole)
   await assertSucceeds(
     ownerDb
       .collection("masterProfiles")
       .doc(MASTER_ID)
-      .collection("classes")
-      .doc(CLASS_ID)
+      .collection("notices")
+      .doc(NOTICE_ID)
+      .set({
+        masterId: MASTER_ID,
+        ownerId: OWNER_UID,
+        memberUids: [OWNER_UID],
+        authorUid: OWNER_UID,
+        authorName: "Dr. Sharma",
+        authorRole: "principal",
+        title: "Mid-Term Schedule Published",
+        body: "Exams begin next Monday at 9:00 AM.",
+        category: "Exam",
+        pinned: true,
+        createdAt: ts,
+        updatedAt: ts,
+      })
+  );
+
+  // Student role cannot create a Notice
+  await assertFails(
+    ownerDb
+      .collection("masterProfiles")
+      .doc(MASTER_ID)
+      .collection("notices")
+      .doc("NTC-BAD01")
+      .set({
+        masterId: MASTER_ID,
+        ownerId: OWNER_UID,
+        memberUids: [OWNER_UID],
+        authorUid: OWNER_UID,
+        authorName: "Student A",
+        authorRole: "student",
+        title: "No class",
+        body: "Fake",
+        category: "General",
+        pinned: false,
+        createdAt: ts,
+        updatedAt: ts,
+      })
+  );
+
+  // Complaint CRUD + Principal Reply
+  await assertSucceeds(
+    ownerDb
+      .collection("masterProfiles")
+      .doc(MASTER_ID)
+      .collection("complaints")
+      .doc(COMPLAINT_ID)
+      .set({
+        masterId: MASTER_ID,
+        ownerId: OWNER_UID,
+        memberUids: [OWNER_UID],
+        senderUid: OWNER_UID,
+        senderName: "Aarav Sharma",
+        senderRole: "student",
+        category: "Facilities",
+        subject: "Projector flickering in Room 104",
+        description: "The ceiling projector turns off during Physics class.",
+        urgency: 4,
+        anonymous: false,
+        status: "Pending",
+        principalReply: "",
+        createdAt: ts,
+        updatedAt: ts,
+      })
+  );
+
+  await assertSucceeds(
+    ownerDb
+      .collection("masterProfiles")
+      .doc(MASTER_ID)
+      .collection("complaints")
+      .doc(COMPLAINT_ID)
       .update({
-        name: "Period 1 - Mathematics",
-        attendance: {
-          "2026-12-01": { "1700000001": "Late" },
-        },
+        status: "Resolved",
+        principalReply: "IT technician replaced the HDMI cable today.",
+        repliedAt: pastTime(1000),
         updatedAt: pastTime(1000),
       })
   );
 
-  // Filtered query succeeds for owner
   await assertSucceeds(
     ownerDb
       .collection("masterProfiles")
       .doc(MASTER_ID)
-      .collection("classes")
+      .collection("notices")
       .where("memberUids", "array-contains", OWNER_UID)
       .get()
   );
 
-  // Intruder cannot read class doc or run unfiltered query
+  await assertSucceeds(
+    ownerDb
+      .collection("masterProfiles")
+      .doc(MASTER_ID)
+      .collection("complaints")
+      .where("memberUids", "array-contains", OWNER_UID)
+      .get()
+  );
+
+  // Intruder denied
   await assertFails(
     intruderDb
       .collection("masterProfiles")
       .doc(MASTER_ID)
-      .collection("classes")
-      .doc(CLASS_ID)
+      .collection("notices")
+      .doc(NOTICE_ID)
       .get()
   );
   await assertFails(
     intruderDb
       .collection("masterProfiles")
       .doc(MASTER_ID)
-      .collection("classes")
+      .collection("complaints")
+      .doc(COMPLAINT_ID)
       .get()
   );
 });

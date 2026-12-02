@@ -1,7 +1,14 @@
 package com.example
 
+import com.example.model.ComplaintCategory
+import com.example.model.ComplaintStatus
 import com.example.model.ExamMark
+import com.example.model.LiquidGlassConfig
+import com.example.model.NoticeCategory
 import com.example.model.Student
+import com.example.model.UserRole
+import com.example.model.generateComplaintId
+import com.example.model.generateNoticeId
 import com.example.model.getAiAnalysis
 import com.example.model.getGradeLetter
 import com.example.model.getStudentAttendanceStats
@@ -77,5 +84,26 @@ class ExampleUnitTest {
             )
         )
         assertEquals(listOf("1", "2", "10"), sorted.map { it.rollNo })
+    }
+
+    @Test
+    fun `roles, notices, complaints, and liquid glass defaults resolve cleanly`() {
+        assertEquals(UserRole.PRINCIPAL, UserRole.fromWire("principal"))
+        assertEquals(UserRole.TEACHER, UserRole.fromWire("teacher"))
+        assertEquals(UserRole.STUDENT, UserRole.fromWire("student"))
+        assertEquals(UserRole.TEACHER, UserRole.fromWire("unknown"))
+
+        assertEquals(NoticeCategory.EXAM, NoticeCategory.fromWire("Exam"))
+        assertEquals(ComplaintCategory.SAFETY, ComplaintCategory.fromWire("Safety"))
+        assertEquals(ComplaintStatus.RESOLVED, ComplaintStatus.fromWire("Resolved"))
+
+        assertTrue(generateNoticeId().startsWith("NTC-"))
+        assertTrue(generateComplaintId().startsWith("CMP-"))
+
+        val config = LiquidGlassConfig()
+        assertEquals(16f, config.blurDp)
+        assertEquals(20f, config.refractionDp)
+        assertEquals(26f, config.cornerRadiusDp)
+        assertEquals(false, config.compactBottomBar)
     }
 }

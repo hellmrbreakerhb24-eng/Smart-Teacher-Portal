@@ -58,6 +58,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.model.ClassRoom
 import com.example.model.Student
+import com.example.model.UserRole
 import com.example.model.getAiAnalysis
 import com.example.model.getGradeLetter
 import com.example.model.getStudentAttendanceStats
@@ -65,11 +66,11 @@ import com.example.model.getStudentAverage
 import com.example.ui.components.ExamScoreProgressBar
 import com.example.ui.components.GlassCard
 import com.example.ui.components.GradeBadgeChip
+import com.example.ui.components.LiquidButton
 import com.example.ui.theme.AmberSolid
 import com.example.ui.theme.EmeraldDark
 import com.example.ui.theme.EmeraldSolid
 import com.example.ui.theme.LocalGlassPalette
-import com.example.ui.theme.PurpleGradientEnd
 import com.example.ui.theme.RoseSolid
 import com.example.util.ShareSheetHelper
 import java.util.Locale
@@ -78,12 +79,14 @@ import java.util.Locale
 fun StudentDetailScreen(
     classRoom: ClassRoom,
     student: Student,
+    activeRole: UserRole,
     onBack: () -> Unit,
     onDeleteStudentClick: () -> Unit,
     onAddMark: (subject: String, obtained: Double, max: Double) -> Unit,
     onDeleteMark: (markId: Long) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val canEdit = activeRole == UserRole.PRINCIPAL || activeRole == UserRole.TEACHER
     val palette = LocalGlassPalette.current
     val context = LocalContext.current
 
@@ -229,23 +232,25 @@ fun StudentDetailScreen(
                         }
                     }
 
-                    Surface(
-                        shape = RoundedCornerShape(16.dp),
-                        color = palette.inputBg,
-                        border = BorderStroke(1.dp, palette.glassBorder),
-                        modifier = Modifier.align(Alignment.TopEnd)
-                    ) {
-                        IconButton(
-                            onClick = onDeleteStudentClick,
-                            modifier = Modifier
-                                .size(48.dp)
-                                .testTag("delete_student_button")
+                    if (canEdit) {
+                        Surface(
+                            shape = RoundedCornerShape(16.dp),
+                            color = palette.inputBg,
+                            border = BorderStroke(1.dp, palette.glassBorder),
+                            modifier = Modifier.align(Alignment.TopEnd)
                         ) {
-                            Icon(
-                                imageVector = Icons.Rounded.Delete,
-                                contentDescription = "Delete Student",
-                                tint = RoseSolid
-                            )
+                            IconButton(
+                                onClick = onDeleteStudentClick,
+                                modifier = Modifier
+                                    .size(48.dp)
+                                    .testTag("delete_student_button")
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Delete,
+                                    contentDescription = "Delete Student",
+                                    tint = RoseSolid
+                                )
+                            }
                         }
                     }
                 }
@@ -378,172 +383,169 @@ fun StudentDetailScreen(
             }
         }
 
-        // Academic Analysis + Add Exam Score Form
-        item {
-            Column(modifier = Modifier.fillMaxWidth()) {
-                Text(
-                    text = "ACADEMIC ANALYSIS 📚",
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.Black,
-                    letterSpacing = 1.4.sp,
-                    color = palette.textMuted,
-                    modifier = Modifier.padding(start = 6.dp, bottom = 10.dp)
-                )
-                GlassCard(
-                    cornerRadius = 30.dp,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(18.dp),
-                        verticalArrangement = Arrangement.spacedBy(14.dp)
+        if (canEdit || student.marks.isEmpty()) {
+            item {
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    Text(
+                        text = "ACADEMIC ANALYSIS 📚",
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Black,
+                        letterSpacing = 1.4.sp,
+                        color = palette.textMuted,
+                        modifier = Modifier.padding(start = 6.dp, bottom = 10.dp)
+                    )
+                    GlassCard(
+                        cornerRadius = 30.dp,
+                        modifier = Modifier.fillMaxWidth()
                     ) {
-                        Surface(
-                            shape = RoundedCornerShape(24.dp),
-                            color = palette.inputBg,
-                            border = BorderStroke(1.dp, palette.inputBorder),
-                            modifier = Modifier.fillMaxWidth()
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(18.dp),
+                            verticalArrangement = Arrangement.spacedBy(14.dp)
                         ) {
-                            Column(
-                                modifier = Modifier.padding(16.dp),
-                                verticalArrangement = Arrangement.spacedBy(12.dp)
-                            ) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            if (canEdit) {
+                                Surface(
+                                    shape = RoundedCornerShape(24.dp),
+                                    color = palette.inputBg,
+                                    border = BorderStroke(1.dp, palette.inputBorder),
+                                    modifier = Modifier.fillMaxWidth()
                                 ) {
-                                    Icon(
-                                        imageVector = Icons.Rounded.Add,
-                                        contentDescription = null,
-                                        tint = palette.accent,
-                                        modifier = Modifier.size(18.dp)
-                                    )
-                                    Text(
-                                        text = "Add Exam Score ✍️",
-                                        style = MaterialTheme.typography.titleSmall,
-                                        fontWeight = FontWeight.Black,
-                                        color = palette.textPrimary
-                                    )
-                                }
-
-                                val tfColors = OutlinedTextFieldDefaults.colors(
-                                    focusedContainerColor = palette.glassBg,
-                                    unfocusedContainerColor = palette.glassBg,
-                                    focusedBorderColor = palette.accent,
-                                    unfocusedBorderColor = palette.glassBorder,
-                                    focusedTextColor = palette.textPrimary,
-                                    unfocusedTextColor = palette.textPrimary
-                                )
-
-                                OutlinedTextField(
-                                    value = subjectInput,
-                                    onValueChange = { subjectInput = it },
-                                    placeholder = { Text("Subject Name (e.g., Math) 📏", color = palette.textMuted) },
-                                    singleLine = true,
-                                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
-                                    shape = RoundedCornerShape(16.dp),
-                                    colors = tfColors,
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .testTag("mark_subject_input")
-                                )
-
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                                ) {
-                                    Column(modifier = Modifier.weight(1f)) {
-                                        Text(
-                                            text = "SCORE 🎯",
-                                            fontSize = 10.sp,
-                                            fontWeight = FontWeight.Black,
-                                            color = palette.textMuted,
-                                            modifier = Modifier.padding(start = 4.dp, bottom = 4.dp)
-                                        )
-                                        OutlinedTextField(
-                                            value = scoreInput,
-                                            onValueChange = { scoreInput = it },
-                                            placeholder = { Text("85", color = palette.textMuted) },
-                                            singleLine = true,
-                                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                                            shape = RoundedCornerShape(16.dp),
-                                            colors = tfColors,
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .testTag("mark_obtained_input")
-                                        )
-                                    }
-                                    Column(modifier = Modifier.weight(1f)) {
-                                        Text(
-                                            text = "OUT OF 💯",
-                                            fontSize = 10.sp,
-                                            fontWeight = FontWeight.Black,
-                                            color = palette.textMuted,
-                                            modifier = Modifier.padding(start = 4.dp, bottom = 4.dp)
-                                        )
-                                        OutlinedTextField(
-                                            value = maxScoreInput,
-                                            onValueChange = { maxScoreInput = it },
-                                            singleLine = true,
-                                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                                            shape = RoundedCornerShape(16.dp),
-                                            colors = tfColors,
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .testTag("mark_max_input")
-                                        )
-                                    }
-                                }
-
-                                val obtVal = scoreInput.toDoubleOrNull()
-                                val maxVal = maxScoreInput.toDoubleOrNull()
-                                val canSubmit = subjectInput.isNotBlank() &&
-                                    obtVal != null && obtVal >= 0.0 &&
-                                    maxVal != null && maxVal > 0.0
-
-                                Button(
-                                    onClick = {
-                                        if (canSubmit && obtVal != null && maxVal != null) {
-                                            onAddMark(subjectInput, obtVal, maxVal)
-                                            subjectInput = ""
-                                            scoreInput = ""
-                                            maxScoreInput = "100"
+                                    Column(
+                                        modifier = Modifier.padding(16.dp),
+                                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                                    ) {
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                        ) {
+                                            Icon(
+                                                imageVector = Icons.Rounded.Add,
+                                                contentDescription = null,
+                                                tint = palette.accent,
+                                                modifier = Modifier.size(18.dp)
+                                            )
+                                            Text(
+                                                text = "Add Exam Score ✍️",
+                                                style = MaterialTheme.typography.titleSmall,
+                                                fontWeight = FontWeight.Black,
+                                                color = palette.textPrimary
+                                            )
                                         }
-                                    },
-                                    enabled = canSubmit,
-                                    shape = RoundedCornerShape(16.dp),
-                                    colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent),
-                                    contentPadding = PaddingValues(0.dp),
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .height(50.dp)
-                                        .background(
-                                            Brush.horizontalGradient(listOf(palette.accent, PurpleGradientEnd)),
-                                            RoundedCornerShape(16.dp)
+
+                                        val tfColors = OutlinedTextFieldDefaults.colors(
+                                            focusedContainerColor = palette.glassBg,
+                                            unfocusedContainerColor = palette.glassBg,
+                                            focusedBorderColor = palette.accent,
+                                            unfocusedBorderColor = palette.glassBorder,
+                                            focusedTextColor = palette.textPrimary,
+                                            unfocusedTextColor = palette.textPrimary
                                         )
-                                        .testTag("add_mark_button")
-                                ) {
-                                    Text("Add Score ➕", fontWeight = FontWeight.Black, color = Color.White)
+
+                                        OutlinedTextField(
+                                            value = subjectInput,
+                                            onValueChange = { subjectInput = it },
+                                            placeholder = { Text("Subject Name (e.g., Math) 📏", color = palette.textMuted) },
+                                            singleLine = true,
+                                            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
+                                            shape = RoundedCornerShape(16.dp),
+                                            colors = tfColors,
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .testTag("mark_subject_input")
+                                        )
+
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                        ) {
+                                            Column(modifier = Modifier.weight(1f)) {
+                                                Text(
+                                                    text = "SCORE 🎯",
+                                                    fontSize = 10.sp,
+                                                    fontWeight = FontWeight.Black,
+                                                    color = palette.textMuted,
+                                                    modifier = Modifier.padding(start = 4.dp, bottom = 4.dp)
+                                                )
+                                                OutlinedTextField(
+                                                    value = scoreInput,
+                                                    onValueChange = { scoreInput = it },
+                                                    placeholder = { Text("85", color = palette.textMuted) },
+                                                    singleLine = true,
+                                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                                                    shape = RoundedCornerShape(16.dp),
+                                                    colors = tfColors,
+                                                    modifier = Modifier
+                                                        .fillMaxWidth()
+                                                        .testTag("mark_obtained_input")
+                                                )
+                                            }
+                                            Column(modifier = Modifier.weight(1f)) {
+                                                Text(
+                                                    text = "OUT OF 💯",
+                                                    fontSize = 10.sp,
+                                                    fontWeight = FontWeight.Black,
+                                                    color = palette.textMuted,
+                                                    modifier = Modifier.padding(start = 4.dp, bottom = 4.dp)
+                                                )
+                                                OutlinedTextField(
+                                                    value = maxScoreInput,
+                                                    onValueChange = { maxScoreInput = it },
+                                                    singleLine = true,
+                                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                                                    shape = RoundedCornerShape(16.dp),
+                                                    colors = tfColors,
+                                                    modifier = Modifier
+                                                        .fillMaxWidth()
+                                                        .testTag("mark_max_input")
+                                                )
+                                            }
+                                        }
+
+                                        val obtVal = scoreInput.toDoubleOrNull()
+                                        val maxVal = maxScoreInput.toDoubleOrNull()
+                                        val canSubmit = subjectInput.isNotBlank() &&
+                                            obtVal != null && obtVal >= 0.0 &&
+                                            maxVal != null && maxVal > 0.0
+
+                                        LiquidButton(
+                                            onClick = {
+                                                if (obtVal != null && maxVal != null && subjectInput.isNotBlank() && obtVal >= 0.0 && maxVal > 0.0) {
+                                                    onAddMark(subjectInput, obtVal, maxVal)
+                                                    subjectInput = ""
+                                                    scoreInput = ""
+                                                    maxScoreInput = "100"
+                                                }
+                                            },
+                                            enabled = canSubmit,
+                                            isAccent = true,
+                                            shape = RoundedCornerShape(16.dp),
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .testTag("add_mark_button")
+                                        ) {
+                                            Text("Add Score ➕", fontWeight = FontWeight.Black, color = Color.White)
+                                        }
+                                    }
                                 }
                             }
-                        }
 
-                        if (student.marks.isEmpty()) {
-                            Surface(
-                                shape = RoundedCornerShape(22.dp),
-                                color = palette.inputBg,
-                                border = BorderStroke(1.dp, palette.divider),
-                                modifier = Modifier.fillMaxWidth()
-                            ) {
-                                Text(
-                                    text = "No marks yet! 📝",
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    fontWeight = FontWeight.Bold,
-                                    color = palette.textMuted,
-                                    modifier = Modifier.padding(vertical = 28.dp, horizontal = 16.dp),
-                                    textAlign = androidx.compose.ui.text.style.TextAlign.Center
-                                )
+                            if (student.marks.isEmpty()) {
+                                Surface(
+                                    shape = RoundedCornerShape(22.dp),
+                                    color = palette.inputBg,
+                                    border = BorderStroke(1.dp, palette.divider),
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Text(
+                                        text = "No marks yet! 📝",
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        fontWeight = FontWeight.Bold,
+                                        color = palette.textMuted,
+                                        modifier = Modifier.padding(vertical = 28.dp, horizontal = 16.dp),
+                                        textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                                    )
+                                }
                             }
                         }
                     }
@@ -595,23 +597,25 @@ fun StudentDetailScreen(
                                     color = palette.textPrimary
                                 )
                                 GradeBadgeChip(percent = mark.percentage)
-                                Surface(
-                                    shape = CircleShape,
-                                    color = palette.inputBg,
-                                    border = BorderStroke(1.dp, palette.divider)
-                                ) {
-                                    IconButton(
-                                        onClick = { onDeleteMark(mark.id) },
-                                        modifier = Modifier
-                                            .size(48.dp)
-                                            .testTag("delete_mark_${mark.id}")
+                                if (canEdit) {
+                                    Surface(
+                                        shape = CircleShape,
+                                        color = palette.inputBg,
+                                        border = BorderStroke(1.dp, palette.divider)
                                     ) {
-                                        Icon(
-                                            imageVector = Icons.Rounded.Close,
-                                            contentDescription = "Delete ${mark.subject} mark",
-                                            tint = palette.textMuted,
-                                            modifier = Modifier.size(18.dp)
-                                        )
+                                        IconButton(
+                                            onClick = { onDeleteMark(mark.id) },
+                                            modifier = Modifier
+                                                .size(48.dp)
+                                                .testTag("delete_mark_${mark.id}")
+                                        ) {
+                                            Icon(
+                                                imageVector = Icons.Rounded.Close,
+                                                contentDescription = "Delete ${mark.subject} mark",
+                                                tint = palette.textMuted,
+                                                modifier = Modifier.size(18.dp)
+                                            )
+                                        }
                                     }
                                 }
                             }

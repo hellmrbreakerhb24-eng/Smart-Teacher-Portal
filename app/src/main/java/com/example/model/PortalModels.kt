@@ -2,15 +2,34 @@ package com.example.model
 
 import java.text.SimpleDateFormat
 import java.util.Calendar
+import java.util.Date
 import java.util.Locale
 import kotlin.math.roundToInt
+
+enum class UserRole(
+    val wireValue: String,
+    val label: String,
+    val emoji: String,
+    val badgeTitle: String
+) {
+    PRINCIPAL("principal", "Principal", "🏛️", "Principal End"),
+    TEACHER("teacher", "Teacher", "👩‍🏫", "Teacher End"),
+    STUDENT("student", "Student", "🎓", "Student End");
+
+    companion object {
+        fun fromWire(raw: String?): UserRole =
+            entries.firstOrNull { it.wireValue.equals(raw, ignoreCase = true) } ?: TEACHER
+    }
+}
 
 enum class PortalTab {
     CLASSES,
     DIRECTORY,
     STUDENT_DETAIL,
     ATTENDANCE,
-    MARK_ATTENDANCE
+    MARK_ATTENDANCE,
+    NOTICES,
+    COMPLAINTS
 }
 
 enum class AttendanceStatus(val wireValue: String, val shortLabel: String) {
@@ -77,6 +96,85 @@ data class ClassRoom(
     val memberUids: List<String> = emptyList()
 )
 
+enum class NoticeCategory(val wireValue: String, val emoji: String) {
+    GENERAL("General", "📢"),
+    EXAM("Exam", "📝"),
+    HOLIDAY("Holiday", "🎉"),
+    URGENT("Urgent", "🚨");
+
+    companion object {
+        fun fromWire(raw: String?): NoticeCategory =
+            entries.firstOrNull { it.wireValue.equals(raw, ignoreCase = true) } ?: GENERAL
+    }
+}
+
+data class NoticeItem(
+    val id: String,
+    val authorUid: String,
+    val authorName: String,
+    val authorRole: UserRole,
+    val title: String,
+    val body: String,
+    val category: NoticeCategory,
+    val pinned: Boolean,
+    val createdAtMillis: Long
+)
+
+enum class ComplaintCategory(val wireValue: String, val emoji: String) {
+    ACADEMIC("Academic", "📚"),
+    DISCIPLINE("Discipline", "⚖️"),
+    FACILITIES("Facilities", "🏫"),
+    SAFETY("Safety", "🛡️"),
+    TRANSPORT("Transport", "🚌"),
+    OTHER("Other", "💬");
+
+    companion object {
+        fun fromWire(raw: String?): ComplaintCategory =
+            entries.firstOrNull { it.wireValue.equals(raw, ignoreCase = true) } ?: OTHER
+    }
+}
+
+enum class ComplaintStatus(val wireValue: String, val emoji: String) {
+    PENDING("Pending", "⏳"),
+    IN_REVIEW("In Review", "👀"),
+    RESOLVED("Resolved", "✅");
+
+    companion object {
+        fun fromWire(raw: String?): ComplaintStatus =
+            entries.firstOrNull { it.wireValue.equals(raw, ignoreCase = true) } ?: PENDING
+    }
+}
+
+data class ComplaintItem(
+    val id: String,
+    val senderUid: String,
+    val senderName: String,
+    val senderRole: UserRole,
+    val category: ComplaintCategory,
+    val subject: String,
+    val description: String,
+    val urgency: Int,
+    val anonymous: Boolean,
+    val status: ComplaintStatus,
+    val principalReply: String,
+    val createdAtMillis: Long,
+    val repliedAtMillis: Long? = null
+)
+
+data class OfflineAccount(
+    val email: String,
+    val displayName: String,
+    val passcode: String,
+    val role: UserRole
+)
+
+data class LiquidGlassConfig(
+    val blurDp: Float = 16f,
+    val refractionDp: Float = 20f,
+    val cornerRadiusDp: Float = 26f,
+    val compactBottomBar: Boolean = false
+)
+
 data class MasterSyncMeta(
     val masterId: String,
     val ownerId: String,
@@ -98,18 +196,24 @@ enum class PortalModal {
     RENAME_CLASS,
     DELETE_CLASS,
     DELETE_STUDENT,
-    JOIN_MASTER
+    JOIN_MASTER,
+    LIQUID_SETTINGS,
+    ROLE_SWITCHER
 }
 
 data class PortalSnapshot(
     val masterId: String,
     val deviceId: String,
     val classes: List<ClassRoom>,
+    val notices: List<NoticeItem> = emptyList(),
+    val complaints: List<ComplaintItem> = emptyList(),
     val meta: MasterSyncMeta?,
     val syncStatus: SyncStatus,
     val isCloudMode: Boolean,
     val currentUserId: String,
-    val userEmail: String?
+    val userEmail: String?,
+    val displayName: String = "Teacher",
+    val activeRole: UserRole = UserRole.TEACHER
 )
 
 fun getGradeLetter(percent: Int): GradeInfo = when {
@@ -252,6 +356,15 @@ fun formatIsoDateLong(isoDate: String): String {
     }
 }
 
+fun formatShortTimestamp(millis: Long): String {
+    if (millis <= 0L) return "Just now"
+    return try {
+        SimpleDateFormat("MMM d, h:mm a", Locale.US).format(Date(millis))
+    } catch (_: Exception) {
+        "Just now"
+    }
+}
+
 fun generateMasterKey(): String {
     val chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
     return buildString(6) {
@@ -268,4 +381,12 @@ fun generateDeviceLabel(): String {
 
 fun generateClassId(): String {
     return "CLS-" + System.currentTimeMillis().toString(36).uppercase(Locale.US)
+}
+
+fun generateNoticeId(): String {
+    return "NTC-" + System.currentTimeMillis().toString(36).uppercase(Locale.US)
+}
+
+fun generateComplaintId(): String {
+    return "CMP-" + System.currentTimeMillis().toString(36).uppercase(Locale.US)
 }

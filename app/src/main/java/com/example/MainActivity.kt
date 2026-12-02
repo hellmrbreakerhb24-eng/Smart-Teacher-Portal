@@ -10,7 +10,6 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.credentials.CredentialManager
@@ -24,8 +23,10 @@ import com.example.auth.signOut
 import com.example.data.FirestorePortalRepository
 import com.example.data.OfflinePortalRepository
 import com.example.data.PortalPreferences
+import com.example.model.OfflineAccount
 import com.example.ui.screens.AuthScreen
 import com.example.ui.screens.PortalShellScreen
+import com.example.ui.theme.AppThemeMode
 import com.example.ui.theme.SmartTeacherTheme
 import com.example.ui.viewmodel.PortalViewModel
 import com.google.firebase.Firebase
@@ -56,14 +57,16 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun AppNavigation(
-    themeMode: com.example.ui.theme.AppThemeMode,
+    themeMode: AppThemeMode,
     onThemeCycle: () -> Unit
 ) {
+    val context = LocalContext.current
     val auth = remember { Firebase.auth }
     val currentUser by auth.authStateFlow().collectAsStateWithLifecycle(initialValue = auth.currentUser)
-    var offlineDemoActive by rememberSaveable { mutableStateOf(false) }
+    var activeOfflineAccount by remember {
+        mutableStateOf<OfflineAccount?>(PortalPreferences.getCurrentOfflineSession(context))
+    }
 
-    val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val credentialManager = remember(context) { CredentialManager.create(context) }
 
@@ -82,9 +85,15 @@ fun AppNavigation(
                             val repo = FirestorePortalRepository(
                                 context = app,
                                 currentUserId = uid,
-                                userEmail = user.email
+                                userEmail = user.email,
+                                userDisplayName = user.displayName.orEmpty()
                             )
-                            PortalViewModel(repository = repo, isCloudMode = true)
+                            PortalViewModel(
+                                repository = repo,
+                                isCloudMode = true,
+                                initialGlassConfig = PortalPreferences.loadGlassConfig(app),
+                                onPersistGlassConfig = { PortalPreferences.saveGlassConfig(app, it) }
+                            )
                         }
                     }
                 )
@@ -94,24 +103,29 @@ fun AppNavigation(
                     onThemeCycle = onThemeCycle,
                     onSwitchToCloudAuth = {},
                     onSignOut = {
+                        PortalPreferences.clearOfflineSession(context)
+                        activeOfflineAccount = null
                         signOut(credentialManager = credentialManager, scope = scope)
                     }
                 )
             }
         }
 
-        offlineDemoActive -> {
-            key("offline_demo") {
+        activeOfflineAccount != null -> {
+            val offlineAcc = activeOfflineAccount!!
+            key("offline_${offlineAcc.email}") {
                 val offlineViewModel: PortalViewModel = viewModel(
-                    key = "offline_demo",
+                    key = "offline_${offlineAcc.email}",
                     factory = viewModelFactory {
                         initializer {
                             val app = checkNotNull(this[APPLICATION_KEY]) {
                                 "APPLICATION_KEY missing from CreationExtras"
                             }
                             PortalViewModel(
-                                repository = OfflinePortalRepository(app),
-                                isCloudMode = false
+                                repository = OfflinePortalRepository(app, offlineAcc),
+                                isCloudMode = false,
+                                initialGlassConfig = PortalPreferences.loadGlassConfig(app),
+                                onPersistGlassConfig = { PortalPreferences.saveGlassConfig(app, it) }
                             )
                         }
                     }
@@ -120,8 +134,14 @@ fun AppNavigation(
                     viewModel = offlineViewModel,
                     themeMode = themeMode,
                     onThemeCycle = onThemeCycle,
-                    onSwitchToCloudAuth = { offlineDemoActive = false },
-                    onSignOut = { offlineDemoActive = false }
+                    onSwitchToCloudAuth = {
+                        PortalPreferences.clearOfflineSession(context)
+                        activeOfflineAccount = null
+                    },
+                    onSignOut = {
+                        PortalPreferences.clearOfflineSession(context)
+                        activeOfflineAccount = null
+                    }
                 )
             }
         }
@@ -130,8 +150,13 @@ fun AppNavigation(
             AuthScreen(
                 themeMode = themeMode,
                 onThemeCycle = onThemeCycle,
-                onAuthSuccess = { offlineDemoActive = false },
-                onEnterOfflineDemo = { offlineDemoActive = true }
+                onAuthSuccess = {
+                    PortalPreferences.clearOfflineSession(context)
+                    activeOfflineAccount = null
+                },
+                onOfflineSignInSuccess = { acc ->
+                    activeOfflineAccount = acc
+                }
             )
         }
     }

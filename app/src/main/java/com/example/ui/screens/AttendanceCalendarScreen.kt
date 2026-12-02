@@ -37,6 +37,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.model.ClassRoom
+import com.example.model.UserRole
 import com.example.model.daysInMonth
 import com.example.model.todayIsoDate
 import com.example.ui.components.GlassCard
@@ -68,12 +69,14 @@ private val SEASONAL_MONTHS = listOf(
 @Composable
 fun AttendanceCalendarScreen(
     classRoom: ClassRoom,
+    activeRole: UserRole,
     currentMonth: Int,
     currentYear: Int,
     onChangeMonth: (Int) -> Unit,
     onSelectDate: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val canEdit = activeRole == UserRole.PRINCIPAL || activeRole == UserRole.TEACHER
     val palette = LocalGlassPalette.current
     val totalDays = daysInMonth(currentYear, currentMonth)
     val todayStr = todayIsoDate()
@@ -172,7 +175,7 @@ fun AttendanceCalendarScreen(
                             modifier = Modifier.size(28.dp)
                         )
                         Text(
-                            text = "Add students to begin! 🏃‍♂️💨",
+                            text = if (canEdit) "Add students to begin! 🏃‍♂️💨" else "No students enrolled yet.",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Black,
                             color = if (palette.isDark) Color(0xFFFDE68A) else Color(0xFF78350F)
@@ -290,7 +293,7 @@ fun AttendanceCalendarScreen(
                             } else {
                                 Icon(
                                     imageVector = Icons.Rounded.ChevronRight,
-                                    contentDescription = "Mark Attendance",
+                                    contentDescription = if (canEdit) "Mark Attendance" else "View Attendance",
                                     tint = palette.textMuted
                                 )
                             }

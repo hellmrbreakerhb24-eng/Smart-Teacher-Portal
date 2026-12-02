@@ -5,9 +5,14 @@ import androidx.lifecycle.viewModelScope
 import com.example.data.JoinMasterResult
 import com.example.data.PortalRepository
 import com.example.model.AttendanceStatus
+import com.example.model.ComplaintCategory
+import com.example.model.ComplaintStatus
+import com.example.model.LiquidGlassConfig
+import com.example.model.NoticeCategory
 import com.example.model.PortalModal
 import com.example.model.PortalSnapshot
 import com.example.model.PortalTab
+import com.example.model.UserRole
 import com.example.model.todayIsoDate
 import com.google.firebase.firestore.FirebaseFirestoreException
 import kotlinx.coroutines.CancellationException
@@ -32,7 +37,9 @@ sealed interface UiState<out T> {
 
 class PortalViewModel(
     private val repository: PortalRepository,
-    val isCloudMode: Boolean
+    val isCloudMode: Boolean,
+    initialGlassConfig: LiquidGlassConfig = LiquidGlassConfig(),
+    private val onPersistGlassConfig: (LiquidGlassConfig) -> Unit = {}
 ) : ViewModel() {
 
     private val _activeTab = MutableStateFlow(PortalTab.CLASSES)
@@ -44,7 +51,7 @@ class PortalViewModel(
     private val _selectedStudentId = MutableStateFlow<String?>(null)
     val selectedStudentId: StateFlow<String?> = _selectedStudentId.asStateFlow()
 
-    private val _selectedDate = MutableStateFlow<String>(todayIsoDate())
+    private val _selectedDate = MutableStateFlow(todayIsoDate())
     val selectedDate: StateFlow<String> = _selectedDate.asStateFlow()
 
     private val nowCal = Calendar.getInstance()
@@ -68,6 +75,9 @@ class PortalViewModel(
 
     private val _snackbarMessage = MutableStateFlow<String?>(null)
     val snackbarMessage: StateFlow<String?> = _snackbarMessage.asStateFlow()
+
+    private val _glassConfig = MutableStateFlow(initialGlassConfig)
+    val glassConfig: StateFlow<LiquidGlassConfig> = _glassConfig.asStateFlow()
 
     private var handlingRejection = false
 
@@ -103,7 +113,7 @@ class PortalViewModel(
                     FirebaseFirestoreException.Code.PERMISSION_DENIED ->
                         "Cloud sync permission denied. Please verify your Master Key or sign in again."
                     FirebaseFirestoreException.Code.UNAVAILABLE ->
-                        "Network unavailable. Switch to Local Mobile Mode or reconnect."
+                        "Network unavailable. Switch to Offline Mode or reconnect."
                     else -> e.localizedMessage ?: "Firestore sync error."
                 }
                 else -> e.localizedMessage ?: "Failed to load Smart Teacher data."
@@ -118,10 +128,15 @@ class PortalViewModel(
 
     fun changeTab(tab: PortalTab) {
         if ((tab == PortalTab.DIRECTORY || tab == PortalTab.ATTENDANCE) && _activeClassId.value == null) {
-            _activeTab.value = PortalTab.CLASSES
-            _snackbarMessage.value = "Tap a class first to open Roster or Attendance."
-            closeModals()
-            return
+            val classes = (portalState.value as? UiState.Success)?.data?.classes.orEmpty()
+            if (classes.isNotEmpty()) {
+                _activeClassId.value = classes.first().id
+            } else {
+                _activeTab.value = PortalTab.CLASSES
+                _snackbarMessage.value = "Tap or create a class first to open Roster or Attendance."
+                closeModals()
+                return
+            }
         }
         _activeTab.value = tab
         closeModals()
@@ -177,6 +192,33 @@ class PortalViewModel(
         _modalTargetId.value = null
     }
 
+    fun updateGlassConfig(updated: LiquidGlassConfig) {
+        _glassConfig.value = updated
+        onPersistGlassConfig(updated)
+    }
+
+    fun resetGlassConfig() {
+        val def = LiquidGlassConfig()
+        _glassConfig.value = def
+        onPersistGlassConfig(def)
+    }
+
+    fun switchRole(role: UserRole) {
+        viewModelScope.launch {
+            closeModals()
+            repository.switchRole(role)
+                .onSuccess {
+                    if (role == UserRole.STUDENT) {
+                        _isAddingStudent.value = false
+                    }
+                    _snackbarMessage.value = "Switched to ${role.emoji} ${role.badgeTitle}"
+                }
+                .onFailure {
+                    _snackbarMessage.value = it.localizedMessage ?: "Failed to switch end"
+                }
+        }
+    }
+
     fun handleBack(): Boolean {
         if (_modalState.value != null) {
             closeModals()
@@ -191,7 +233,10 @@ class PortalViewModel(
                 _activeTab.value = PortalTab.ATTENDANCE
                 true
             }
-            PortalTab.DIRECTORY, PortalTab.ATTENDANCE -> {
+            PortalTab.DIRECTORY,
+            PortalTab.ATTENDANCE,
+            PortalTab.NOTICES,
+            PortalTab.COMPLAINTS -> {
                 _activeTab.value = PortalTab.CLASSES
                 true
             }
@@ -206,13 +251,14 @@ class PortalViewModel(
     fun createClass(name: String) {
         viewModelScope.launch {
             closeModals()
-            val result = repository.createClass(name)
-            result.onSuccess { newId ->
-                _activeClassId.value = newId
-                _activeTab.value = PortalTab.DIRECTORY
-            }.onFailure {
-                _snackbarMessage.value = it.localizedMessage ?: "Failed to create class"
-            }
+            repository.createClass(name)
+                .onSuccess { newId ->
+                    _activeClassId.value = newId
+                    _activeTab.value = PortalTab.DIRECTORY
+                }
+                .onFailure {
+                    _snackbarMessage.value = it.localizedMessage ?: "Failed to create class"
+                }
         }
     }
 
@@ -300,32 +346,95 @@ class PortalViewModel(
         }
     }
 
+    fun createNotice(title: String, body: String, category: NoticeCategory, pinned: Boolean) {
+        viewModelScope.launch {
+            repository.createNotice(title, body, category, pinned)
+                .onSuccess {
+                    _snackbarMessage.value = "Notice published to Principal, Teachers & Students!"
+                }
+                .onFailure {
+                    _snackbarMessage.value = it.localizedMessage ?: "Failed to publish notice"
+                }
+        }
+    }
+
+    fun toggleNoticePin(noticeId: String, pinned: Boolean) {
+        viewModelScope.launch {
+            repository.toggleNoticePin(noticeId, pinned).onFailure {
+                _snackbarMessage.value = it.localizedMessage ?: "Failed to update notice pin"
+            }
+        }
+    }
+
+    fun deleteNotice(noticeId: String) {
+        viewModelScope.launch {
+            repository.deleteNotice(noticeId)
+                .onSuccess { _snackbarMessage.value = "Notice removed" }
+                .onFailure { _snackbarMessage.value = it.localizedMessage ?: "Failed to delete notice" }
+        }
+    }
+
+    fun submitComplaint(
+        category: ComplaintCategory,
+        subject: String,
+        description: String,
+        urgency: Int,
+        anonymous: Boolean
+    ) {
+        viewModelScope.launch {
+            repository.submitComplaint(category, subject, description, urgency, anonymous)
+                .onSuccess {
+                    _snackbarMessage.value = "Complaint sent directly to Principal's Desk!"
+                }
+                .onFailure {
+                    _snackbarMessage.value = it.localizedMessage ?: "Failed to submit complaint"
+                }
+        }
+    }
+
+    fun updateComplaintReply(complaintId: String, status: ComplaintStatus, reply: String) {
+        viewModelScope.launch {
+            repository.updateComplaintReply(complaintId, status, reply)
+                .onSuccess { _snackbarMessage.value = "Response updated (${status.wireValue})" }
+                .onFailure { _snackbarMessage.value = it.localizedMessage ?: "Failed to update complaint" }
+        }
+    }
+
+    fun deleteComplaint(complaintId: String) {
+        viewModelScope.launch {
+            repository.deleteComplaint(complaintId).onFailure {
+                _snackbarMessage.value = it.localizedMessage ?: "Failed to delete complaint"
+            }
+        }
+    }
+
     fun requestJoinMaster(key: String) {
         viewModelScope.launch {
             closeModals()
-            val result = repository.requestJoinMaster(key)
-            result.onSuccess { status ->
-                when (status) {
-                    JoinMasterResult.NOT_FOUND ->
-                        _snackbarMessage.value = "Account ID not found! Are you sure it's correct?"
-                    JoinMasterResult.ALREADY_APPROVED -> {
-                        _activeClassId.value = null
-                        _activeTab.value = PortalTab.CLASSES
-                        _snackbarMessage.value = "Connected to Master Key ${key.uppercase()}!"
-                    }
-                    JoinMasterResult.REQUEST_SENT -> {
-                        _activeClassId.value = null
-                        _activeTab.value = PortalTab.CLASSES
-                    }
-                    JoinMasterResult.SWITCHED_OFFLINE -> {
-                        _activeClassId.value = null
-                        _activeTab.value = PortalTab.CLASSES
-                        _snackbarMessage.value = "Loaded local Master Key ${key.uppercase()}"
+            repository.requestJoinMaster(key)
+                .onSuccess { status ->
+                    when (status) {
+                        JoinMasterResult.NOT_FOUND ->
+                            _snackbarMessage.value = "Account ID not found! Are you sure it's correct?"
+                        JoinMasterResult.ALREADY_APPROVED -> {
+                            _activeClassId.value = null
+                            _activeTab.value = PortalTab.CLASSES
+                            _snackbarMessage.value = "Connected to Master Key ${key.uppercase()}!"
+                        }
+                        JoinMasterResult.REQUEST_SENT -> {
+                            _activeClassId.value = null
+                            _activeTab.value = PortalTab.CLASSES
+                        }
+                        JoinMasterResult.SWITCHED_OFFLINE -> {
+                            _activeClassId.value = null
+                            _activeTab.value = PortalTab.CLASSES
+                            _snackbarMessage.value = "Loaded local Master Key ${key.uppercase()}"
+                        }
                     }
                 }
-            }.onFailure {
-                _snackbarMessage.value = it.localizedMessage ?: "Could not request access."
-            }
+                .onFailure {
+                    _snackbarMessage.value = it.localizedMessage ?: "Could not request access."
+                }
         }
     }
 

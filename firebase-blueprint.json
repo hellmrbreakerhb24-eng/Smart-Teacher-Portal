@@ -37,24 +37,71 @@
       },
       "required": ["masterId", "ownerId", "memberUids", "name", "sortOrder", "students", "attendance", "createdAt", "updatedAt"]
     },
+    "Notice": {
+      "title": "Notice",
+      "description": "School notice issued by Principal or Teacher, visible to Principal, Teachers, and Students.",
+      "type": "object",
+      "properties": {
+        "masterId": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "memberUids": { "type": "array" },
+        "authorUid": { "type": "string" },
+        "authorName": { "type": "string" },
+        "authorRole": { "type": "string", "enum": ["principal", "teacher"] },
+        "title": { "type": "string" },
+        "body": { "type": "string" },
+        "category": { "type": "string", "enum": ["General", "Exam", "Holiday", "Urgent"] },
+        "pinned": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["masterId", "ownerId", "memberUids", "authorUid", "authorName", "authorRole", "title", "body", "category", "pinned", "createdAt", "updatedAt"]
+    },
+    "Complaint": {
+      "title": "Complaint",
+      "description": "Direct complaint or grievance from Student or Teacher addressed to the Principal.",
+      "type": "object",
+      "properties": {
+        "masterId": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "memberUids": { "type": "array" },
+        "senderUid": { "type": "string" },
+        "senderName": { "type": "string" },
+        "senderRole": { "type": "string", "enum": ["teacher", "student", "principal"] },
+        "category": { "type": "string", "enum": ["Academic", "Discipline", "Facilities", "Safety", "Transport", "Other"] },
+        "subject": { "type": "string" },
+        "description": { "type": "string" },
+        "urgency": { "type": "integer" },
+        "anonymous": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["Pending", "In Review", "Resolved"] },
+        "principalReply": { "type": "string" },
+        "repliedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["masterId", "ownerId", "memberUids", "senderUid", "senderName", "senderRole", "category", "subject", "description", "urgency", "anonymous", "status", "principalReply", "createdAt", "updatedAt"]
+    },
     "UserAccount": {
       "title": "UserAccount",
-      "description": "Maps a signed-in user UID to their active 6-character Master Key.",
+      "description": "Maps a signed-in user UID to their active Master Key, email, name, and role.",
       "type": "object",
       "properties": {
         "userId": { "type": "string" },
         "activeMasterId": { "type": "string" },
         "deviceId": { "type": "string" },
+        "role": { "type": "string", "enum": ["principal", "teacher", "student"] },
+        "displayName": { "type": "string" },
+        "email": { "type": "string" },
         "createdAt": { "type": "string", "format": "date-time" },
         "updatedAt": { "type": "string", "format": "date-time" }
       },
-      "required": ["userId", "activeMasterId", "deviceId", "createdAt", "updatedAt"]
+      "required": ["userId", "activeMasterId", "deviceId", "role", "displayName", "email", "createdAt", "updatedAt"]
     }
   },
   "firestore": {
     "/users/{userId}": {
       "schema": { "$ref": "#/entities/UserAccount" },
-      "description": "Private user account mapping to active Master Key."
+      "description": "Private user account mapping to active Master Key and role."
     },
     "/masterProfiles/{masterId}": {
       "schema": { "$ref": "#/entities/MasterProfile" },
@@ -63,6 +110,14 @@
     "/masterProfiles/{masterId}/classes/{classId}": {
       "schema": { "$ref": "#/entities/ClassRoom" },
       "description": "Classes with student rosters, marks, and attendance maps."
+    },
+    "/masterProfiles/{masterId}/notices/{noticeId}": {
+      "schema": { "$ref": "#/entities/Notice" },
+      "description": "Notice board entries visible to Principal, Teachers, and Students."
+    },
+    "/masterProfiles/{masterId}/complaints/{complaintId}": {
+      "schema": { "$ref": "#/entities/Complaint" },
+      "description": "Direct complaints submitted to Principal with status and response."
     }
   }
 }

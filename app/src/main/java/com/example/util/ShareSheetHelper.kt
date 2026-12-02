@@ -3,8 +3,10 @@ package com.example.util
 import android.content.Context
 import android.content.Intent
 import com.example.model.ClassRoom
+import com.example.model.NoticeItem
 import com.example.model.Student
 import com.example.model.formatIsoDateLong
+import com.example.model.formatShortTimestamp
 import com.example.model.getAiAnalysis
 import com.example.model.getGradeLetter
 import com.example.model.getStudentAttendanceStats
@@ -12,6 +14,27 @@ import com.example.model.getStudentAverage
 import java.util.Locale
 
 object ShareSheetHelper {
+
+    fun shareNotice(
+        context: Context,
+        notice: NoticeItem
+    ) {
+        val body = buildString {
+            appendLine("SMART TEACHER PORTAL — SCHOOL NOTICE")
+            appendLine("====================================")
+            appendLine("Category: ${notice.category.emoji} ${notice.category.wireValue}")
+            appendLine("Title: ${notice.title}")
+            appendLine("Issued By: ${notice.authorName} (${notice.authorRole.badgeTitle})")
+            appendLine("Posted: ${formatShortTimestamp(notice.createdAtMillis)}")
+            appendLine()
+            appendLine(notice.body)
+        }
+        launchShareChooser(
+            context = context,
+            subject = "Notice: ${notice.title}",
+            text = body
+        )
+    }
 
     fun shareStudentReport(
         context: Context,

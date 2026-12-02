@@ -37,6 +37,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.model.AttendanceStatus
 import com.example.model.ClassRoom
+import com.example.model.UserRole
 import com.example.model.formatIsoDateLong
 import com.example.ui.components.GlassCard
 import com.example.ui.theme.AmberSolid
@@ -54,6 +55,7 @@ import com.example.util.ShareSheetHelper
 @Composable
 fun MarkAttendanceScreen(
     classRoom: ClassRoom,
+    activeRole: UserRole,
     selectedDate: String,
     onBack: () -> Unit,
     onMarkStudent: (studentId: String, status: AttendanceStatus) -> Unit,
@@ -62,6 +64,7 @@ fun MarkAttendanceScreen(
 ) {
     val palette = LocalGlassPalette.current
     val context = LocalContext.current
+    val canEdit = activeRole == UserRole.PRINCIPAL || activeRole == UserRole.TEACHER
     val dailyData = classRoom.attendance[selectedDate].orEmpty()
     val displayDate = formatIsoDateLong(selectedDate)
 
@@ -138,14 +141,14 @@ fun MarkAttendanceScreen(
         item {
             Column(modifier = Modifier.fillMaxWidth()) {
                 Text(
-                    text = "Mark Attendance ✍️",
+                    text = if (canEdit) "Mark Attendance ✍️" else "Daily Attendance 📅",
                     style = MaterialTheme.typography.displaySmall,
                     fontWeight = FontWeight.Black,
                     color = palette.textPrimary
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    text = "$displayDate 📅",
+                    text = if (canEdit) "$displayDate 📅" else "$displayDate · View Only",
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Black,
                     color = palette.accent
@@ -153,7 +156,7 @@ fun MarkAttendanceScreen(
             }
         }
 
-        if (classRoom.students.isNotEmpty()) {
+        if (canEdit && classRoom.students.isNotEmpty()) {
             item {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -250,6 +253,7 @@ fun MarkAttendanceScreen(
                                 label = "P",
                                 selected = currentStatus == AttendanceStatus.PRESENT,
                                 activeColor = EmeraldSolid,
+                                enabled = canEdit,
                                 onClick = { onMarkStudent(student.id, AttendanceStatus.PRESENT) },
                                 modifier = Modifier.testTag("att_p_${student.id}")
                             )
@@ -257,6 +261,7 @@ fun MarkAttendanceScreen(
                                 label = "A",
                                 selected = currentStatus == AttendanceStatus.ABSENT,
                                 activeColor = RoseSolid,
+                                enabled = canEdit,
                                 onClick = { onMarkStudent(student.id, AttendanceStatus.ABSENT) },
                                 modifier = Modifier.testTag("att_a_${student.id}")
                             )
@@ -264,6 +269,7 @@ fun MarkAttendanceScreen(
                                 label = "L",
                                 selected = currentStatus == AttendanceStatus.LATE,
                                 activeColor = AmberSolid,
+                                enabled = canEdit,
                                 onClick = { onMarkStudent(student.id, AttendanceStatus.LATE) },
                                 modifier = Modifier.testTag("att_l_${student.id}")
                             )
@@ -280,6 +286,7 @@ private fun AttendanceTogglePill(
     label: String,
     selected: Boolean,
     activeColor: Color,
+    enabled: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -289,7 +296,7 @@ private fun AttendanceTogglePill(
         modifier = modifier
             .size(48.dp)
             .clip(shape)
-            .clickable(onClick = onClick),
+            .clickable(enabled = enabled, onClick = onClick),
         shape = shape,
         color = if (selected) activeColor else palette.glassBg,
         border = BorderStroke(
